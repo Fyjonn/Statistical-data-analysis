@@ -380,3 +380,8 @@ plot_ly(
   )
 ```
 
+Opis.
+
+## Skalowanie Sammona
+
+
