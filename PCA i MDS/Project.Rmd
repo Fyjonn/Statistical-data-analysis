@@ -21,8 +21,8 @@ library(dplyr)
 library(psych)
 library(tidyr)
 library(factoextra)
-library(MASS)
 library(ggplot2)
+library(plotly)
 ```
 
 # 1. Opis danych i przygotowanie ramki danych.
@@ -164,10 +164,12 @@ biplot(pca)
 ## Skalowanie Kruskala 
 
 Ze względu, że dotyczy zmiennych, które są mierzone na skali przedziałowej lub ilorazowej, będziemy brać pod uwagę
-wszystkie zmienne oprócz zmiennej "Liga", zmienna "Drużyna" będzie służyła jako etykieta obiektów.
+wszystkie zmienne oprócz zmiennej "Liga", zmienna "Drużyna" będzie służyła jako etykieta obiektów. Używam współczynnika STRESS.
+
+Standaryzyję zmienne i wyznaczam macierz odległości.
 
 ```{r 8}
-zmienne_kruskal <- c(
+zmienne_num <- c(
   "Bramki",
   "Strzaly_na_mecz",
   "Zolte_kartki",
@@ -177,34 +179,204 @@ zmienne_kruskal <- c(
   "Wygrane_pojedynki_powietrzne",
   "Ocena"
 )
-# standaryzacja
-data_kruskal <- data %>%
-  mutate(across(all_of(zmienne_kruskal), ~ as.numeric(scale(.))))
-macierz_cech <- as.matrix(data_kruskal[, zmienne_kruskal])
-rownames(macierz_cech) <- data_kruskal$Druzyna
-# macierz odleglosci
+
+data_stand <- data %>%
+  mutate(across(all_of(zmienne_num), ~ as.numeric(scale(.))))
+macierz_cech <- as.matrix(data_stand[, zmienne_num])
+rownames(macierz_cech) <- data_stand$Druzyna
+
 d <- dist(macierz_cech, method = "euclidean")
-# k = 2
+```
+
+Redukuję obiekty do 1 wymiaru.
+
+```{r 9}
+# k = 1
 set.seed(123)
-mds_kruskal <- isoMDS(d, k = 2)
-mds_kruskal$stress
-df_mds <- data.frame(
-  Druzyna = rownames(mds_kruskal$points),
-  Dim1 = mds_kruskal$points[, 1],
-  Dim2 = mds_kruskal$points[, 2],
-  Liga = data_kruskal$Liga[match(rownames(mds_kruskal$points), data_kruskal$Druzyna)]
+mds_kruskal_1k <- cmdscale(d, k = 1)
+d_przed <- d
+d_przed_mrx <- round(as.matrix(d_przed), 2)
+d_po <- dist(mds_kruskal_1k)
+d_po_mrx <- round(as.matrix(d_po), 2)
+d_roznica <- abs(as.matrix(d_przed) - as.matrix(d_po))
+```
+
+Macierz odległości przed skalowaniem dla pierwszych 5 drużyn:
+
+```{r 10}
+d_przed_mrx[1:5, 1:5]
+```
+Macierz odległości po skalowaniu dla pierwszych 5 drużyn:
+
+```{r 11}
+d_po_mrx[1:5, 1:5]
+```
+
+Macierz różnicy odległości dla pierwszych 5 drużyn:
+
+```{r 12}
+round(d_roznica[1:5, 1:5], 2)
+```
+
+
+Możemy zaobserwować, że różnice są znaczne. Na przykład dla pary drużyn "Manchaster City" - "Paris Saint-German" odległości różnią się od siebie o 2,63, "Bayern Munich" - "Paris Saint-German" o 2,79. Nie wszystkie odległości odstają od siebie o prawie 3 jednostki, lecz nadal możemy stwierdzić, że jest to niedokładne dopasowanie.
+
+Sprawdźmy ile wynosi współczynnik STRESS i zwizualizujmy rzutowanie:
+
+```{r 13}
+
+stress_1k <- sqrt(sum((d_przed - d_po)^2) / sum(d_przed^2)) * 100
+
+df_1k <- data.frame(
+  Dim1 = mds_kruskal_1k[, 1],
+  Liga = data$Liga[match(rownames(macierz_cech), data$Druzyna)]
 )
 
-ggplot(df_mds, aes(x = Dim1, y = Dim2, color = Liga, label = Druzyna)) +
-  geom_point(size = 3) +
-  geom_text(vjust = -0.8, size = 3, show.legend = FALSE) +
+ggplot(df_1k, aes(x = Dim1, y = 0, color = Liga)) +
+  geom_jitter(size = 2.5, height = 0.1, alpha = 0.9) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "gray70") +
+  facet_wrap(~ Liga, ncol = 1, strip.position = "top") +
+  scale_y_continuous(limits = c(-0.5, 0.5)) +
   labs(
-    title = "Skalowanie wielowymiarowe Kruskala (isoMDS)",
-    subtitle = paste0("Stress: ", round(mds_kruskal$stress, 2), "%"),
+    title = "Skalowanie Kruskala dla k = 1",
+    subtitle = paste0("Wskaźnik STRESS: ", round(stress_1k, 2), "%"),
+    x = "Wymiar 1",
+    y = ""
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.y = element_blank(),
+    axis.ticks.y = element_blank(),
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor.y = element_blank(),
+    legend.position = "none"
+  )
+
+```
+
+STRESS wysoki, ciezko znalezc ajkies grupy, zwiększamy wymiar
+
+Redukuję obiekty do 2 wymiarów:
+
+```{r 14}
+# k = 2
+set.seed(123)
+mds_kruskal_2k <- cmdscale(d, k = 2)
+d_przed <- d
+d_przed_mrx <- round(as.matrix(d_przed), 2)
+d_po <- dist(mds_kruskal_2k)
+d_po_mrx <- round(as.matrix(d_po), 2)
+d_roznica <- abs(as.matrix(d_przed) - as.matrix(d_po))
+```
+
+Przed:
+
+```{r 15}
+d_przed_mrx[1:5, 1:5]
+```
+
+Po:
+
+```{r 16}
+d_po_mrx[1:5, 1:5]
+```
+
+Różnica:
+
+```{r 17}
+round(d_roznica[1:5, 1:5], 2)
+```
+
+No lepiej.
+
+Sprawdźmy ile wynosi współczynnik STRESS i zwizualizujmy rzutowanie:
+
+```{r 18}
+stress_2k <- sqrt(sum((d_przed - d_po)^2) / sum(d_przed^2)) * 100
+
+df_2k <- data.frame(
+  Dim1 = mds_kruskal_2k[, 1],
+  Dim2 = mds_kruskal_2k[, 2],
+  Liga = data$Liga[match(rownames(macierz_cech), data$Druzyna)]
+)
+
+ggplot(df_2k, aes(x = Dim1, y = Dim2, color = Liga)) +
+  geom_point(size = 3) +
+  labs(
+    title = "Skalowanie Kruskala dla k = 2",
+    subtitle = paste0("Stress: ", round(stress_2k), "%"),
     x = "Wymiar 1",
     y = "Wymiar 2",
     color = "Liga"
   ) +
   theme_light()
+```
+Tutaj opis.
+
+Redukuję obiekty do 3 wymiarów.
+
+```{r 19}
+# k = 3
+set.seed(123)
+mds_kruskal_3k <- cmdscale(d, k = 3)
+d_przed <- d
+d_przed_mrx <- round(as.matrix(d_przed), 2)
+d_po <- dist(mds_kruskal_3k)
+d_po_mrx <- round(as.matrix(d_po), 2)
+d_roznica <- abs(as.matrix(d_przed) - as.matrix(d_po))
+```
+
+Przed:
+
+```{r 20}
+d_przed_mrx[1:5, 1:5]
+```
+
+Po:
+
+```{r 21}
+d_po_mrx[1:5, 1:5]
+```
+
+Różnica:
+
+```{r 22}
+round(d_roznica[1:5, 1:5], 2)
+```
+
+Opis.
+
+Sprawdźmy ile wynosi współczynnik STRESS i zwizualizujmy rzutowanie:
+
+```{r 23}
+stress_3k <- sqrt(sum((d_przed - d_po)^2) / sum(d_przed^2)) * 100
+
+df_3k <- data.frame(
+  Dim1 = mds_kruskal_3k[, 1],
+  Dim2 = mds_kruskal_3k[, 2],
+  Dim3 = mds_kruskal_3k[, 3],
+  Liga = data$Liga[match(rownames(macierz_cech), data$Druzyna)]
+)
+
+plot_ly(
+  data = df_3k,
+  x = ~Dim1,
+  y = ~Dim2,
+  z = ~Dim3,
+  color = ~Liga,
+  type = "scatter3d",
+  mode = "markers+text",
+  textposition = "top center",
+  textfont = list(size = 10),
+  marker = list(size = 5, opacity = 0.85)
+) %>%
+  layout(
+    title = paste0("Skalowanie Kruskala dla k = 3 | STRESS: ", round(stress_3k, 2), "%"),
+    scene = list(
+      xaxis = list(title = "Wymiar 1"),
+      yaxis = list(title = "Wymiar 2"),
+      zaxis = list(title = "Wymiar 3")
+    )
+  )
 ```
 
