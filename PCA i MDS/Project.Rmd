@@ -23,6 +23,7 @@ library(tidyr)
 library(factoextra)
 library(ggplot2)
 library(plotly)
+library(MASS)
 ```
 
 # 1. Opis danych i przygotowanie ramki danych.
@@ -161,10 +162,9 @@ biplot(pca)
 
 # MDS
 
-## Skalowanie Kruskala 
+## Klasyczne skalowanie wielowymiarowe
 
-Ze względu, że dotyczy zmiennych, które są mierzone na skali przedziałowej lub ilorazowej, będziemy brać pod uwagę
-wszystkie zmienne oprócz zmiennej "Liga", zmienna "Drużyna" będzie służyła jako etykieta obiektów. Używam współczynnika STRESS.
+Ze względu, że dotyczy ono zmiennych metrycznych, będziemy brać pod uwagę wszystkie zmienne oprócz zmiennej "Liga", zmienna "Drużyna" będzie służyła jako etykieta obiektów. Używam współczynnika STRESS.
 
 Standaryzyję zmienne i wyznaczam macierz odległości.
 
@@ -188,15 +188,15 @@ rownames(macierz_cech) <- data_stand$Druzyna
 d <- dist(macierz_cech, method = "euclidean")
 ```
 
-Redukuję obiekty do 1 wymiaru.
+### Redukcja do jednego wymiaru
 
 ```{r 9}
 # k = 1
 set.seed(123)
-mds_kruskal_1k <- cmdscale(d, k = 1)
+mds_klasyk_1k <- cmdscale(d, k = 1)
 d_przed <- d
 d_przed_mrx <- round(as.matrix(d_przed), 2)
-d_po <- dist(mds_kruskal_1k)
+d_po <- dist(mds_klasyk_1k)
 d_po_mrx <- round(as.matrix(d_po), 2)
 d_roznica <- abs(as.matrix(d_przed) - as.matrix(d_po))
 ```
@@ -225,10 +225,10 @@ Sprawdźmy ile wynosi współczynnik STRESS i zwizualizujmy rzutowanie. Grupuję
 
 ```{r 13}
 
-stress_1k <- sqrt(sum((d_przed - d_po)^2) / sum(d_przed^2)) * 100
+stress_klasyk_1k <- sqrt(sum((d_przed - d_po)^2) / sum(d_przed^2)) * 100
 
 df_1k <- data.frame(
-  Dim1 = mds_kruskal_1k[, 1],
+  Dim1 = mds_klasyk_1k[, 1],
   Liga = data$Liga[match(rownames(macierz_cech), data$Druzyna)]
 )
 
@@ -238,8 +238,8 @@ ggplot(df_1k, aes(x = Dim1, y = 0, color = Liga)) +
   facet_wrap(~ Liga, ncol = 1, strip.position = "top") +
   scale_y_continuous(limits = c(-0.5, 0.5)) +
   labs(
-    title = "Skalowanie Kruskala dla k = 1",
-    subtitle = paste0("Wskaźnik STRESS: ", round(stress_1k, 2), "%"),
+    title = "Skalowanie klasyczne dla k = 1",
+    subtitle = paste0("Wskaźnik STRESS: ", round(stress_klasyk_1k, 2), "%"),
     x = "Wymiar 1",
     y = ""
   ) +
@@ -256,15 +256,15 @@ ggplot(df_1k, aes(x = Dim1, y = 0, color = Liga)) +
 
 Wartość współczynnika STRESS (38,48%) jest wysoki, co potwierdza wnioski z analizy macierzy odległości przed i po skalowaniu - rzutowanie jednowymiarowe znacznie zniekształca orginalne odległości. Na wartość miary dopasowania może dodatkowo wpływać fakt, że analizyjemy 98 drużyn, co niewykluczone zawyża wynik współczynnika. Z wykresu możemy także wywnioskować, że nie ma lig, w których gracze odznaczali by się jednolitym stylem gry. Przeskalowane wartości rozciągają się na całej osi, nie obserwujemy odznaczających się skupisk na tle danych lig. Oznacza to, że drużyny nie dzielą się ze względu na ligę, a specyfikę i jakość gry. Jeśli jednak skupiamy się na poszczególnych ligach, warto zwrócić uwagę na "LaLiga" i "Premier League", jako obiekty, które charakteryzują się największym rozrzutem wyników swoich zawodników, oraz ligę "Serie A", dla której nie obserwujamy tak dużo wartości odstających.
 
-Ponieważ wyniki dla k = 1 nie są zadowalające redukuję obiekty do 2 wymiarów:
+Ponieważ wyniki dla k = 1 nie są zadowalające redukuję obiekty do 2 wymiarów.
+
+### Redukcja do 2 wymiarów
 
 ```{r 14}
 # k = 2
 set.seed(123)
-mds_kruskal_2k <- cmdscale(d, k = 2)
-d_przed <- d
-d_przed_mrx <- round(as.matrix(d_przed), 2)
-d_po <- dist(mds_kruskal_2k)
+mds_klasyk_2k <- cmdscale(d, k = 2)
+d_po <- dist(mds_klasyk_2k)
 d_po_mrx <- round(as.matrix(d_po), 2)
 d_roznica <- abs(as.matrix(d_przed) - as.matrix(d_po))
 ```
@@ -292,19 +292,19 @@ W porównaniu z rzutowaniem jednowymiarowym obserwujemy poprawę jakości dopaso
 Sprawdźmy ile wynosi współczynnik STRESS i zwizualizujmy rzutowanie, również stosując podział na Ligi:
 
 ```{r 18}
-stress_2k <- sqrt(sum((d_przed - d_po)^2) / sum(d_przed^2)) * 100
+stress_klasyk_2k <- sqrt(sum((d_przed - d_po)^2) / sum(d_przed^2)) * 100
 
 df_2k <- data.frame(
-  Dim1 = mds_kruskal_2k[, 1],
-  Dim2 = mds_kruskal_2k[, 2],
+  Dim1 = mds_klasyk_2k[, 1],
+  Dim2 = mds_klasyk_2k[, 2],
   Liga = data$Liga[match(rownames(macierz_cech), data$Druzyna)]
 )
 
 ggplot(df_2k, aes(x = Dim1, y = Dim2, color = Liga)) +
   geom_point(size = 3) +
   labs(
-    title = "Skalowanie Kruskala dla k = 2",
-    subtitle = paste0("Stress: ", round(stress_2k, 2), "%"),
+    title = "Skalowanie klasyczne dla k = 2",
+    subtitle = paste0("Stress: ", round(stress_klasyk_2k, 2), "%"),
     x = "Wymiar 1",
     y = "Wymiar 2",
     color = "Liga"
@@ -317,34 +317,34 @@ Współczynnik STRESS = 21,98% odzwierciedla fakt, że zniekształcenie macierzy
 * drużyny ligi "LaLiga" są zróznicowane zarówno w pierwszym, jak i drugim wymiarze;
 * dla "Ligue 1" również obserwujemy rozrzucenie punktów, choć bardziej w drugim, niż w pierwszym wymiarze;
 * "Bundesliga" zachowuję się podobnie do "Premier League", jesli chodzi o rozpiętość wartości.
+
+Poniważ wynik wspłoczunnika STRESS wciąż prezentuję się dość słabo (nawet biorąc pod uwagę, że rozważamy 98 obiektów) zmieniam liczbę wymiarów na 3.
   
 
-Redukuję obiekty do 3 wymiarów.
+### Redukcja do trzech wymiarów
 
 ```{r 19}
 # k = 3
 set.seed(123)
-mds_kruskal_3k <- cmdscale(d, k = 3)
-d_przed <- d
-d_przed_mrx <- round(as.matrix(d_przed), 2)
-d_po <- dist(mds_kruskal_3k)
+mds_klasyk_3k <- cmdscale(d, k = 3)
+d_po <- dist(mds_klasyk_3k)
 d_po_mrx <- round(as.matrix(d_po), 2)
 d_roznica <- abs(as.matrix(d_przed) - as.matrix(d_po))
 ```
 
-Przed:
+Macierz odległości przed skalowaniem dla pierwszych 5 drużyn:
 
 ```{r 20}
 d_przed_mrx[1:5, 1:5]
 ```
 
-Po:
+Macierz odległości po skalowaniu dla pierwszych 5 drużyn:
 
 ```{r 21}
 d_po_mrx[1:5, 1:5]
 ```
 
-Różnica:
+Macierz różnicy odległości dla pierwszych 5 drużyn:
 
 ```{r 22}
 round(d_roznica[1:5, 1:5], 2)
@@ -352,15 +352,15 @@ round(d_roznica[1:5, 1:5], 2)
 
 Opis.
 
-Sprawdźmy ile wynosi współczynnik STRESS i zwizualizujmy rzutowanie:
+Sprawdźmy ile wynosi współczynnik STRESS i zwizualizujmy rzutowanie, zachowując podział na ligi:
 
 ```{r 23}
-stress_3k <- sqrt(sum((d_przed - d_po)^2) / sum(d_przed^2)) * 100
+stress_klasyk_3k <- sqrt(sum((d_przed - d_po)^2) / sum(d_przed^2)) * 100
 
 df_3k <- data.frame(
-  Dim1 = mds_kruskal_3k[, 1],
-  Dim2 = mds_kruskal_3k[, 2],
-  Dim3 = mds_kruskal_3k[, 3],
+  Dim1 = mds_klasyk_3k[, 1],
+  Dim2 = mds_klasyk_3k[, 2],
+  Dim3 = mds_klasyk_3k[, 3],
   Liga = data$Liga[match(rownames(macierz_cech), data$Druzyna)]
 )
 
@@ -377,7 +377,7 @@ plot_ly(
   marker = list(size = 5, opacity = 0.85)
 ) %>%
   layout(
-    title = paste0("Skalowanie Kruskala dla k = 3 | STRESS: ", round(stress_3k, 2), "%"),
+    title = paste0("Skalowanie klasyczne dla k = 3 | STRESS: ", round(stress_klasyk_3k, 2), "%"),
     scene = list(
       xaxis = list(title = "Wymiar 1"),
       yaxis = list(title = "Wymiar 2"),
@@ -388,6 +388,66 @@ plot_ly(
 
 Opis.
 
-## Skalowanie Sammona
+### Wartości odstające
+
+```{r 24}
+
+```
 
 
+Opis i kod.
+
+## Niemetryczne skalowanie wielowymiarowe
+
+```{r 25}
+mds_niemetr_1k <- isoMDS(d, k = 1)
+mds_niemetr_2k <- isoMDS(d, k = 2)
+mds_niemetr_3k <- isoMDS(d, k = 3)
+
+mds_porownanie_metod <- data.frame(
+  k = c(1:3),
+  klasyczne_skalowanie = c(stress_klasyk_1k, stress_klasyk_2k, stress_klasyk_3k),
+  niemetryczne_skalowanie = c(mds_niemetr_1k$stress, mds_niemetr_2k$stress, mds_niemetr_3k$stress)
+)
+
+mds_porownanie_metod
+```
+
+Wbieramy dla k = 3.
+Robimy wykres
+
+```{r 26}
+df_3k_niemetr <- data.frame(
+  Dim1 = mds_niemetr_3k$points[, 1],
+  Dim2 = mds_niemetr_3k$points[, 2],
+  Dim3 = mds_niemetr_3k$points[, 3],
+  Liga = data$Liga[match(rownames(macierz_cech), data$Druzyna)]
+)
+
+plot_ly(
+  data = df_3k_niemetr,
+  x = ~Dim1,
+  y = ~Dim2,
+  z = ~Dim3,
+  color = ~Liga,
+  type = "scatter3d",
+  mode = "markers+text",
+  textposition = "top center",
+  textfont = list(size = 10),
+  marker = list(size = 5, opacity = 0.85)
+) %>%
+  layout(
+    title = paste0("Skalowanie Kruskala dla k = 3 | STRESS: ", round(mds_niemetr_3k$stress, 2), "%"),
+    scene = list(
+      xaxis = list(title = "Wymiar 1"),
+      yaxis = list(title = "Wymiar 2"),
+      zaxis = list(title = "Wymiar 3")
+    )
+  )
+```
+
+Opis
+
+## Porównanie metod
+
+Opis
