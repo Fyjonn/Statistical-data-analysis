@@ -219,9 +219,9 @@ round(d_roznica[1:5, 1:5], 2)
 ```
 
 
-Możemy zaobserwować, że różnice są znaczne. Na przykład dla pary drużyn "Manchaster City" - "Paris Saint-German" odległości różnią się od siebie o 2,63, "Bayern Munich" - "Paris Saint-German" o 2,79. Nie wszystkie odległości odstają od siebie o prawie 3 jednostki, lecz nadal możemy stwierdzić, że jest to niedokładne dopasowanie.
+Możemy zaobserwować, że różnice są znaczne. Na przykład dla pary drużyn "Manchester City" - "Paris Saint-German" odległości różnią się od siebie o 2,63, "Bayern Munich" - "Paris Saint-German" o 2,79. Nie wszystkie odległości odstają od siebie o prawie 3 jednostki, lecz nadal możemy stwierdzić, że jest to niedokładne dopasowanie.
 
-Sprawdźmy ile wynosi współczynnik STRESS i zwizualizujmy rzutowanie:
+Sprawdźmy ile wynosi współczynnik STRESS i zwizualizujmy rzutowanie. Grupuję drużyny według zmiennej "Liga" dla czytelności wyników i dalszej analizy:
 
 ```{r 13}
 
@@ -254,9 +254,9 @@ ggplot(df_1k, aes(x = Dim1, y = 0, color = Liga)) +
 
 ```
 
-STRESS wysoki, ciezko znalezc ajkies grupy, zwiększamy wymiar
+Wartość współczynnika STRESS (38,48%) jest wysoki, co potwierdza wnioski z analizy macierzy odległości przed i po skalowaniu - rzutowanie jednowymiarowe znacznie zniekształca orginalne odległości. Na wartość miary dopasowania może dodatkowo wpływać fakt, że analizyjemy 98 drużyn, co niewykluczone zawyża wynik współczynnika. Z wykresu możemy także wywnioskować, że nie ma lig, w których gracze odznaczali by się jednolitym stylem gry. Przeskalowane wartości rozciągają się na całej osi, nie obserwujemy odznaczających się skupisk na tle danych lig. Oznacza to, że drużyny nie dzielą się ze względu na ligę, a specyfikę i jakość gry. Jeśli jednak skupiamy się na poszczególnych ligach, warto zwrócić uwagę na "LaLiga" i "Premier League", jako obiekty, które charakteryzują się największym rozrzutem wyników swoich zawodników, oraz ligę "Serie A", dla której nie obserwujamy tak dużo wartości odstających.
 
-Redukuję obiekty do 2 wymiarów:
+Ponieważ wyniki dla k = 1 nie są zadowalające redukuję obiekty do 2 wymiarów:
 
 ```{r 14}
 # k = 2
@@ -269,27 +269,27 @@ d_po_mrx <- round(as.matrix(d_po), 2)
 d_roznica <- abs(as.matrix(d_przed) - as.matrix(d_po))
 ```
 
-Przed:
+Macierz odległości przed skalowaniem dla pierwszych 5 drużyn:
 
 ```{r 15}
 d_przed_mrx[1:5, 1:5]
 ```
 
-Po:
+Macierz odległości po skalowaniu dla pierwszych 5 drużyn:
 
 ```{r 16}
 d_po_mrx[1:5, 1:5]
 ```
 
-Różnica:
+Macierz różnicy odległości dla pierwszych 5 drużyn:
 
 ```{r 17}
 round(d_roznica[1:5, 1:5], 2)
 ```
 
-No lepiej.
+W porównaniu z rzutowaniem jednowymiarowym obserwujemy poprawę jakości dopasowania. Dla niektórych par jak np. "Bayern Munich" - "Manchester City", "Barcelona" - "Real Madrid", nie jest ono diametralnie lepsze (1,51 a 1,53 oraz 0,30 i 0,54), ale widzimy zmniejszenie się róznic między macierzami odległości. Aby to zobaczyć możemy spojrzeć m.in. na drużyny "Manchester City" - "Paris Saint-German" (0,07 z 2,64) oraz "Paris Saint-Germain " - "Bayern Munich" (0,21 z 2,79).
 
-Sprawdźmy ile wynosi współczynnik STRESS i zwizualizujmy rzutowanie:
+Sprawdźmy ile wynosi współczynnik STRESS i zwizualizujmy rzutowanie, również stosując podział na Ligi:
 
 ```{r 18}
 stress_2k <- sqrt(sum((d_przed - d_po)^2) / sum(d_przed^2)) * 100
@@ -304,14 +304,20 @@ ggplot(df_2k, aes(x = Dim1, y = Dim2, color = Liga)) +
   geom_point(size = 3) +
   labs(
     title = "Skalowanie Kruskala dla k = 2",
-    subtitle = paste0("Stress: ", round(stress_2k), "%"),
+    subtitle = paste0("Stress: ", round(stress_2k, 2), "%"),
     x = "Wymiar 1",
     y = "Wymiar 2",
     color = "Liga"
   ) +
   theme_light()
 ```
-Tutaj opis.
+Współczynnik STRESS = 21,98% odzwierciedla fakt, że zniekształcenie macierzy odległości jest mniejsze niż przy redukcji do jednego wymiaru. Na wykresie obserwujemy większe skupisko drużyn w centrum, występują również outlinery. Po raz kolejny nie występuje wyraźny podział ze względu na przynależność do konkretnej ligi, chociaż możemy zauważyć, że:
+
+* "Premier League" ma wartości oscylujące między 0 a 2 w drugim wymiarze (z jedną wartością odstającą);
+* drużyny ligi "LaLiga" są zróznicowane zarówno w pierwszym, jak i drugim wymiarze;
+* dla "Ligue 1" również obserwujemy rozrzucenie punktów, choć bardziej w drugim, niż w pierwszym wymiarze;
+* "Bundesliga" zachowuję się podobnie do "Premier League", jesli chodzi o rozpiętość wartości.
+  
 
 Redukuję obiekty do 3 wymiarów.
 
