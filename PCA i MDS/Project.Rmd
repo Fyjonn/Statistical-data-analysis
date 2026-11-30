@@ -100,7 +100,7 @@ data <- as.data.frame(data)
 rownames(data) <- data$Druzyna
 
 data_clean <- data %>%
-  select(-c(Druzyna, Liga))
+  dplyr::select(-c(Druzyna, Liga))
 
 macierz_korelacji <- cor(data_clean, use = "pairwise.complete.obs")
 
@@ -110,15 +110,6 @@ corrplot(macierz_korelacji, method = "color", type = "upper",
 ```
 
 # 3. PCA.
-
-Standaryzowane korelacje:
-
-```{r 4}
-
-pca <- prcomp(data_clean, scale. = TRUE)
-pca
-
-```
 
 Sprawdzenie czy PCA ma sens:
 
@@ -136,28 +127,113 @@ KMO(R)
 ```
 
 Wynik ogólny MSA jest większy niż 0.5 (*Overall MSA*= 0.76), więc zmienne mają wystarczająco dużo wspólnej wariancji, aby PCA miało sens.
-
-```{r 7}
-lambda <- pca$sdev^2 
-
-cumsum(lambda) / sum(lambda) * 100 
-screeplot(pca, type = "lines")
-summary(pca) 
+Czerwone kartki mają najniższe indywidualne MSA, ponieważ najsłabiej korelują z resztą zbioru).
 
 
-fviz_eig(pca, addlabels = TRUE) 
-pca$rotation
+Standaryzowane korelacje:
 
-fviz_contrib(pca, choice = "var", axes = 1)
-fviz_contrib(pca, choice = "var", axes = 1:2) 
+```{r 4}
 
-cor(data_clean, pca$x[, 1:2]) 
-fviz_pca_var(pca) 
-
-cor(data_clean, pca$x[, 1:4])^2 
-biplot(pca)
+pca <- prcomp(data_clean, scale. = TRUE)
+pca
 
 ```
+
+
+```{r 4.1}
+lambda <- pca$sdev^2 
+lambda
+```
+
+W celu ustalenia optymalnej liczby głównych składowych zastosowano kryterium Kaisera, zgodnie z którym w modelu pozostawia się wyłącznie składowe o wartościach własnych większych od jedności (lambda > 1). Przy standaryzowanych zmiennych każda z cech wejściowych ma wariancję równą 1, zatem składowe o wartości własnej mniejszej niż 1 niosą mniej informacji niż pojedyncza zmienna pierwotna.
+
+Warunek lambda > 1 spełniają jedynie dwie pierwsze składowe (PC1 oraz PC2), co stanowi formalne uzasadnienie dla redukcji ośmiowymiarowej przestrzeni cech do dwóch wymiarów. 
+
+```{r 4.2}
+screeplot(pca, type = "lines")
+fviz_eig(pca, addlabels = TRUE) 
+summary(pca)
+```
+
+Pierwsze dwie składowe wyjaśniają łącznie 74,28% całkowitej zmienności całego ośmiowymiarowego zbioru danych (a trzy składowe: 84,70%).
+
+Wykres osypiska potwierdza wcześniejsze wnioski płynące z kryterium Kaisera. Największy spadek wyjaśnianej wariancji następuje pomiędzy pierwszą (56,7%) a drugą składową (17,6%), a wyraźne załamanie krzywej („łokieć”) widoczne jest po drugiej (ewentualnie trzeciej) składowej. Kolejne wymiary (PC4–PC8) wnoszą już niewielki udział informacji (poniżej 8% każdy), dlatego do dalszej analizy przyjmujemy dwie główne składowe (PC1 i PC2), wyjaśniające łącznie 74,3% wariancji.
+
+```{r 4.3}
+pca$rotation[, 1:2]
+cor(data_clean, pca$x[, 1:2])
+
+fviz_contrib(pca, choice = "var", axes = 1, title = "Wkład zmiennych w PC1")
+fviz_contrib(pca, choice = "var", axes = 2, title = "Wkład zmiennych w PC2")
+```
+
+Na podstawie macierzy ładunków czynnikowych oraz macierzy korelacji zmiennych pierwotnych ze składowymi głównymi można nadać interpretację dwóm wyodrębnionym wymiarom:
+
+1. Pierwsza główna składowa (PC1): „Jakość gry i dominacja ofensywno-techniczna”
+
+– Pierwsza składowa jest bardzo silnie i niemal równomiernie ujemnie (skorelowana z pięcioma zmiennymi każda korelacja jest lekko niższa niż -0,89) opisującymi skuteczność i kontrolę meczu: Strzaly_na_mecz, Ocena, Posiadanie_pilki, Celne_podania oraz Bramki (ładunki wynoszą dla każdej z nich ok. -0,42).Po przeciwnym biegunie osi PC1 znajduje się zmienna Wygrane_pojedynki_powietrzne, która jest z nią dodatnio skorelowana (korelacja = 0,64, ładunek 0,30). 
+
+Wniosek merytoryczny: Ze względu na ujemny znak ładunków zmiennych ofensywnych, ujemne wartości PC1 osiągają drużyny czołowe, grające ofensywny, techniczny futbol oparty na wysokim posiadaniu piłki, dużej liczbie celnych podań i strzałów, co przekłada się na wysoką ocenę gry. Z kolei dodatnie wartości PC1 charakteryzują zespoły słabsze, grające bardziej defensywnie i opierające grę na walce w powietrzu.  
+
+2. Druga główna składowa (PC2): „Ostrość gry i dyscyplina boiskowa”
+
+– Druga składowa jest zdominowana przez zmienne dyscyplinarne, które wykazują z nią silną korelację ujemną: Czerwone_kartki (-0,76, ładunek -0,64) oraz Zolte_kartki (-0,74, ładunek -0,63). Pozostałe zmienne mają z PC2 korelacje słabe lub umiarkowane (np. Wygrane_pojedynki_powietrzne: 0,39).
+
+Wniosek merytoryczny: Ujemne wartości PC2  reprezentują drużyny grające agresywnie i otrzymujące najwięcej kartek, natomiast dodatnie wartości PC2 opisują zespoły grające najbardziej czysto. Jednocześnie niemal zerowe ładunki kartek w PC1 oraz zmiennych bramkowo-podaniowych w PC2 potwierdzają, że ostrość gry jest wymiarem niezależnym od jakości ofensywnej drużyny.   
+
+```{r 4.4}
+fviz_pca_var(pca, repel = TRUE) 
+
+```
+
+Wykres koła korelacji (Variables - PCA) przedstawia powiązania pomiędzy zmiennymi pierwotnymi a dwiema pierwszymi głównymi składowymi, które łącznie wyjaśniają 74,3% wariancji zbioru danych (Dim1: 56,7%, Dim2: 17,6%).
+
+Wnioski:
+
+Silna współzależność zmiennych ofensywno-technicznych (lewa strona wykresu): Wektory reprezentujące Ocenę, Strzały na mecz, Bramki, Posiadanie piłki oraz Celne podania są długie (sięgają niemal krawędzi okręgu jednostkowego) i skupione bardzo blisko siebie wzdłuż ujemnej półosi Dim1. Potwierdza to zarówno ich doskonałą reprezentację w przestrzeni 2D, jak i silną wzajemną korelację dodatnią.
+
+Przeciwstawny charakter gry w powietrzu (prawa górna ćwiartka): Wektor Wygrane pojedynki powietrzne skierowany jest w przeciwną stronę niż zmienne techniczne (kąt rozwarty bliski 180° względem celnych podań i posiadania piłki). Oznacza to ujemną zależność między tymi cechami — zespoły budujące grę poprzez wysokie posiadanie i krótkie podania rzadziej uczestniczą w pojedynkach główkowych.
+
+Niezależność wymiaru dyscyplinarnego (dolna część wykresu): Wektory Żółte kartki oraz Czerwone kartki są skierowane w dół wzdłuż ujemnej półosi Dim2 i tworzą kąt bliski prostemu (ok. 90°) względem grupy zmiennych ofensywnych. Wskazuje to na brak korelacji między agresywnością gry (liczbą otrzymywanych kartek) a jakością ofensywną drużyny
+
+```{r 4.5}
+fviz_pca_biplot(pca,
+                repel = TRUE,
+                col.var = "firebrick",
+                col.ind = "steelblue",
+                labelsize = 3,
+                select.ind = list(contrib = 25),
+                title = "Biplot PCA - najbardziej charakterystyczne drużyny i statystyki")
+```
+
+Biplot PCA zestawia wektory analizowanych statystyk meczowych z 25 najbardziej charakterystycznymi klubami w przestrzeni dwóch pierwszych głównych składowych. Rozkład punktów pozwala podzielić badane drużyny na cztery wyraźne profile taktyczne:
+
+**Lewa górna ćwiartka (ujemne Dim1, dodatnie Dim2): „Dominacja ofensywna i wysoka dyscyplina”**
+
+Zgrupowane są tu zespoły łączące najwyższą ocenę gry i liczbę strzałów z małą liczbą kartek, m.in. Manchester City, Bayern Monachium, Liverpool, Borussia Dortmund, RB Leipzig, Chelsea oraz Real Madryt. Manchester City i Bayern stanowią skrajny biegun jakości piłkarskiej (najniższe wartości Dim1), podczas gdy Liverpool i RB Leipzig wyróżniają się najczystszą grą w czołówce.
+
+
+**Lewa dolna ćwiartka (ujemne Dim1, ujemne Dim2): „Dominacja techniczna z większą liczbą kartek”**
+
+Znajdują się tu drużyny opierające grę na wysokim posiadaniu piłki i celności podań (Barcelona, Napoli, Paris Saint-Germain, Juventus, Sassuolo, Lyon), które jednak w porównaniu do zespołów z górnej ćwiartki częściej karane są kartkami (szczególnie PSG i Juventus).
+
+**Prawa górna ćwiartka (dodatnie Dim1, dodatnie Dim2): „Gra bezpośrednia i walka w powietrzu”**
+
+W kierunku wektora Wygrane pojedynki powietrzne najsilniej przesunięte są Burnley, Arminia Bielefeld, West Bromwich Albion, Osasuna, Cadiz oraz Sheffield United. Charakteryzują się one niskim posiadaniem piłki i mniejszą liczbą sytuacji bramkowych, nadrabiając to fizyczną walką o górne piłki przy zachowaniu niskiej liczby kartek.
+
+**Prawa dolna ćwiartka (dodatnie Dim1, ujemne Dim2): „Niskie posiadanie i agresywna gra”**
+
+W dół wzdłuż wektorów Żółte kartki oraz Czerwone kartki wysunięte są kluby grające najbardziej ostro — na czele z Marseille (najniższa wartość Dim2) oraz hiszpańskimi zespołami Getafe, Granadą i Deportivo Alaves, które łączą defensywny styl gry z dużą liczbą przewinień.
+
+```{r 4.6}
+fviz_pca_ind(pca, geom = "point", habillage = data$Liga, addEllipses = TRUE)
+```
+
+Wykres rozrzutu obserwacji (Individuals - PCA) z naniesionymi elipsami koncentracji pozwala ocenić, czy przynależność do konkretnej ligi krajowej różnicuje style gry analizowanych zespołów:
+
+Podobny rozkład jakości ofensywnej w każdej lidze (oś Dim1): Elipsy wszystkich pięciu lig mocno na siebie nachodzą wzdłuż osi poziomej, a ich środki ciężkości (centroidy) skupione są blisko zera. Świadczy to o tym, że rozpiętość poziomu sportowego — od dominujących drużyn ofensywnych po zespoły grające defensywnie — jest zbliżona we wszystkich czołowych ligach Europy.
+
+Wyraźne różnice w dyscyplinie i ostrości gry między ligami (oś Dim2): Największe zróżnicowanie widać w wymiarze pionowym. Elipsy oraz centroidy Premier League (niebieska) i Bundesligi (czerwona) są wyraźnie przesunięte w górę (dodatnie wartości Dim2), co wskazuje na mniejszą liczbę kartek i bardziej płynną grę w tych rozgrywkach. Z kolei Serie A (różowa), Ligue 1 (zielona) oraz LaLiga (oliwkowa) lokują się w dolnej części wykresu (ujemne wartości Dim2), co potwierdza większą częstotliwość kar indywidualnych (żółtych i czerwonych kartek) w tych ligach.
 
 # MDS
 
