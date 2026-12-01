@@ -24,6 +24,8 @@ library(factoextra)
 library(ggplot2)
 library(plotly)
 library(MASS)
+library(gt)
+library(gtExtras)
 ```
 
 # 1. Opis danych i przygotowanie ramki danych.
@@ -58,7 +60,6 @@ https://www.kaggle.com/datasets/varpit94/football-teams-rankings-stats
 
 ```{r 1, message=FALSE, warning=FALSE}
 data <- read_csv("Football_teams.csv")
-View(data)
 
 data <- na.omit(data)
 colnames(data) <- c(
@@ -74,41 +75,223 @@ colnames(data) <- c(
   "Ocena"
 )
 
-data
-nrow(data)
-```
-
-W zbiorze Football teams.csv jest 98 drużyn i 0 braków danych (NA) – po na.omit(data) nadal zostaje 98 obserwacji.
-
-# 2. EDA.
-
-Przed przystąpieniem do redukcji wymiarów wyznaczamy podstawowe statystyki dla analizowanych zmiennych ilościowych, a następnie zbadamy siłę i kierunek zależności liniowych między nimi za pomocą macierzy korelacji Pearsona. Ze względu na różne jednostki pomiarowe (m.in. liczba bramek w sezonie, procent posiadania piłki, średnia liczba strzałów na mecz) konieczna będzie późniejsza standaryzacja danych.
-
-Podstawowe statystyki opisowe zmiennych.
-
-```{r 2}
-summary(data)
-
-describe(data)
-```
-
-Korelacje
-
-```{r 3}
-
-
 data <- as.data.frame(data)
 rownames(data) <- data$Druzyna
 
 data_clean <- data %>%
   dplyr::select(-c(Druzyna, Liga))
 
-macierz_korelacji <- cor(data_clean, use = "pairwise.complete.obs")
-
-corrplot(macierz_korelacji, method = "color", type = "upper", 
-         addCoef.col = "black", tl.col = "black", number.cex = 0.7)
+kolejnosc_zmiennych <- colnames(data_clean)
 
 ```
+
+W zbiorze Football teams.csv jest 98 drużyn i 0 braków danych (NA) – po na.omit(data) nadal zostaje 98 obserwacji.
+
+# 2. EDA.
+
+Przed przystąpieniem do redukcji wymiarów wyznaczamy podstawowe statystyki opisowe dla analizowanych zmiennych ilościowych, badamy ich rozkłady za pomocą wykresów pudełkowych (boxplotów) oraz sprawdzamy siłę i kierunek zależności liniowych między nimi przy użyciu macierzy korelacji Pearsona. Ze względu na różne jednostki pomiarowe (m.in. liczba bramek w sezonie, procent posiadania piłki, średnia liczba strzałów na mecz) konieczna będzie późniejsza standaryzacja danych.
+
+## Podstawowe statystyki opisowe zmiennych.
+
+
+```{r 2}
+dane2 <- data %>%
+  pivot_longer(
+    cols = -c(Druzyna, Liga),
+    names_to = "Zmienna",
+    values_to = "Wartosc"
+  ) %>%
+  mutate(Zmienna = factor(Zmienna, levels = kolejnosc_zmiennych)) %>%
+  group_by(Zmienna) %>%
+  summarise(
+    Mediana = round(median(Wartosc), 2),
+    Średnia = round(mean(Wartosc), 2),
+    SD = round(sd(Wartosc), 2),
+    `CV (%)` = round((sd(Wartosc) / mean(Wartosc)) * 100, 1),
+    Max_val = round(max(Wartosc), 2),
+    Max_team = paste(Druzyna[Wartosc == max(Wartosc)], collapse = ", "), Min_val = round(min(Wartosc), 2),
+    Min_team = paste(Druzyna[Wartosc == min(Wartosc)], collapse = ", "),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    
+    Min_team = ifelse(lengths(strsplit(Min_team, ", ")) > 2,
+                      paste0(lengths(strsplit(Min_team, ", ")), " drużyn"),
+                      Min_team),
+    Min = paste0(Min_val, " (", Min_team, ")"),
+    Max = paste0(Max_val, " (", Max_team, ")")
+  ) %>%
+  dplyr::select(Zmienna, Mediana, Średnia, SD, `CV (%)`, Max, Min)
+
+tabela_prez <- dane2 %>%
+  gt() %>%
+  tab_header(
+    title = md("**Podstawowe statystyki opisowe badanych zmiennych**")
+  ) %>%
+  gt_theme_dot_matrix(color = "#F3E5F5", quiet = TRUE) %>%
+  tab_options(
+    table.width = pct(100),
+    table.font.size = px(12),
+    heading.title.font.size = px(15),
+    heading.subtitle.font.size = px(12),
+    data_row.padding = px(4),
+    column_labels.padding = px(5),
+    column_labels.font.weight = "bold",
+    table.border.top.color = "#6A1B9A",
+    table.border.bottom.color = "#6A1B9A",
+    column_labels.border.bottom.color = "#6A1B9A",
+    row.striping.background_color = "#F3E5F5"
+  ) %>%
+  cols_align(
+    align = "center",
+    columns = c(Mediana, Średnia, SD, `CV (%)`)
+  ) %>%
+  cols_align(
+    align = "left",
+    columns = c(Zmienna, Min, Max)
+  ) %>%
+  tab_style(
+    style = cell_text(weight = "bold", color = "#4A148C"),
+    locations = list(
+      cells_title(groups = "title"),
+      cells_body(columns = Zmienna)
+    )
+  ) %>%
+  tab_style(
+    style = cell_text(weight = "bold", color = "#4A148C"),
+    locations = cells_column_labels(columns = everything())
+  )
+
+
+tabela_prez
+```
+
+```{r 2.1}
+data_scaled_long <- as.data.frame(scale(data_clean)) %>%
+  pivot_longer(cols = everything(), names_to = "Zmienna", values_to = "Wartosc_standaryzowana") %>%
+  mutate(Zmienna = factor(Zmienna, levels = colnames(data_clean)))
+  
+ggplot(data_scaled_long, aes(x = Zmienna, y = Wartosc_standaryzowana, fill = Zmienna)) +
+  geom_boxplot(alpha = 0.75, outlier.colour = "red", outlier.shape = 16, outlier.size = 2.5) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 35, hjust = 1),
+        legend.position = "none") +
+  labs(title = "Rozkład analizowanych zmiennych (po standaryzacji)",
+       x = "Zmienna",
+       y = "Wartość zestandaryzowana (Z-score)")
+
+```
+
+
+
+- **Bramki**
+
+Patrząc na średnią (52,18 bramki) oraz medianę (50,00 bramek), typowy zespół w analizowanych ligach kończy sezon z dorobkiem około pięćdziesięciu trafień. Liczba zdobytych goli dla poszczególnych klubów mocno się jednak waha – rozstęp wynosi aż 79 bramek (od 20 goli zdobytych przez zamykające tabelę Premier League Sheffield United do 99 trafień Bayernu Monachium). Jeśli chodzi o zespoły osiągające te skrajne wyniki, nie stanowi to zaskoczenia: wpływa na to ogromna przepaść finansowa, jakość kadry oraz ultraofensywny styl gry mistrzów Niemiec w przeciwieństwie do głębokiej defensywy i nieskuteczności spadkowicza z Anglii. Współczynnik zmienności wynosi ok. 31,5%, co świadczy o umiarkowanym, ale wyraźnym zróżnicowaniu skuteczności drużyn. Obserwujemy także skośność prawostronną (0,60) – oznacza to, że większość drużyn zdobywa w sezonie mniej bramek, niż wskazuje na to średnia. Na wykresie pudełkowym występuje jedna wyraźna wartość odstająca reprezentowana przez Bayern Monachium (99 bramek), podczas gdy połowa wszystkich badanych klubów mieści się w przedziale od 40,25 do 61,75 gola.
+
+
+- **Strzały na mecz**
+
+Średnia liczba strzałów oddawanych przez drużynę w jednym spotkaniu wynosi 11,85, natomiast mediana jest nieco niższa i kształtuje się na poziomie 11,45 strzału. Najniższą aktywnością pod bramką rywala wykazało się hiszpańskie Elche (7,10 strzału), natomiast bezkonkurencyjny ponownie okazał się Bayern Monachium (17,10 strzału na mecz), co bezpośrednio tłumaczy jego rekordowy dorobek bramkowy. Współczynnik zmienności kształtuje się na niskim poziomie 18,1%, co dowodzi, że sama częstotliwość oddawania strzałów jest w Europie dość wyrównana. W rozkładzie widoczna jest lekka skośność prawostronna (0,49), jednak na wykresie pudełkowym nie odnotowano żadnych wartości odstających, co potwierdza stabilność tego wskaźnika w całej badanej próbie.
+
+
+- **Żółte kartki**
+
+W przypadku upomnień indywidualnych średnia dla całego zbioru wynosi 69,70 żółtej kartki na sezon, przy medianie równej 67,50. Zróżnicowanie między klubami jest tu dość wyraźne – najczyściej grającym zespołem okazał się Liverpool (zaledwie 40 kartek), natomiast liderem agresywnej gry zostało hiszpańskie Getafe (aż 117 żółtych kartek), co wynika bezpośrednio z bardzo twardego, opartego na częstym przerywaniu akcji stylu gry. Współczynnik zmienności wynosi 21,7%, wskazując na przeciętne zróżnicowanie dyscypliny taktycznej w ligach TOP 5. Rozkład cechuje się niewielką skośnością prawostronną (0,46), a większość odczytów koncentruje się w przedziale między 60 a 80 kartkami. Na wykresie pudełkowym Getafe (117) pojawia się jako jedyna wartość odstająca w górnej części rozkładu.
+
+
+- **Czerwone kartki**
+
+Patrząc na średnią (3,34 kartki) czy medianę (3,00 kartki), wartość tego wskaźnika jest niska, co wynika z faktu, że wykluczenia z boiska są zdarzeniami stosunkowo rzadkimi. Mimo to statystyka ta charakteryzuje się największą niestabilnością w całym zbiorze – współczynnik zmienności sięga aż 64,4%, co świadczy o ogromnym zróżnicowaniu dyscyplinarnym klubów. Podczas gdy Atletico Madryt, Liverpool, Leicester, RB Leipzig, Bayer Leverkusen, Burnley i Freiburg zakończyli sezon z zerowym kontem czerwonych kartek, francuskie Olympique Lyon (10 kartek) oraz Olympique Marsylia (9 kartek) znacząco zawyżyły statystyki (obie te drużyny widnieją na wykresie jako wyraźne wartości odstające). Rozkład wykazuje najsilniejszą w całym zestawieniu skośność prawostronną (0,73), co oznacza, że u zdecydowanej większości zespołów liczba wykluczeń kształtuje się poniżej średniej, a wynik zawyżają pojedyncze drużyny.
+
+
+- **Posiadanie piłki**
+
+Zarówno średnia (50,00%), jak i mediana (49,75%) utrzymują się niemal idealnie na poziomie połowy czasu gry, co jest naturalną konsekwencją sumowania się posiadania piłki obu rywalizujących zespołów w każdym meczu. Mimo że rozpiętość między skrajnymi zespołami wynosi blisko 24 punkty procentowe – od nastawionego na głęboką defensywę Cadiz (38,5%) po słynącą z gry pozycyjnej FC Barcelonę (62,4%) – ogólne zróżnicowanie całej stawki jest bardzo niskie (współczynnik zmienności wynosi zaledwie 9,8%). Rozkład jest niemal symetryczny (bardzo słaba skośność prawostronna na poziomie 0,30). Na wykresie pudełkowym nie występują żadne wartości odstające, co wskazuje na brak ekstremalnych anomalii w sposobie prowadzenia gry
+
+- **Celne podania** 
+
+Średni odsetek celnych podań w pięciu czołowych ligach jest wysoki i wynosi 80,44%, przy niemal identycznej medianie równej 80,80%. Jest to jedna z najbardziej jednorodnych zmiennych w badaniu – współczynnik zmienności wynosi zaledwie 5,8%. Najwyższą precyzją rozegrania wykazała się FC Barcelona (89,7%), natomiast najniższą skuteczność odnotowały hiszpańskie Getafe (66,5%) oraz Cadiz (68,8%), które na wykresie pudełkowym orezentują się jako outlinery. W przeciwieństwie do pozostałych zmiennych obserwujemy tu skośność lewostronną (-0,50), co oznacza, że większość klubów notuje celność podań powyżej średniej, a w dół ciągną ją nieliczne zespoły.
+
+
+- **Wygrane pojedynki powietrzne** 
+
+Średnia liczba wygranych starć główkowych wynosi 16,01 na mecz, a mediana kształtuje się na bardzo zbliżonym poziomie 16,10. Współczynnik zmienności na poziomie 19,2% wskazuje na niskie, umiarkowane zróżnicowanie tej cechy w skali europejskiej. Najrzadziej w powietrzu wygrywało Paris Saint-Germain (9,50 pojedynku na mecz), co nie dziwi, biorąc pod uwagę styl gry paryżan oparty na niskich, technicznych zawodnikach i utrzymywaniu piłki na murawie. Na przeciwległym biegunie znalazła się hiszpańska Osasuna (26,80), która wraz z Eibarem (24,40) tworzy dwie wyraźne górne wartości odstające na wykresie pudełkowym. Rozkład cechuje się wyraźną skośnością prawostronną (0,70).
+
+
+- **Ocena** 
+
+Ogólna ocena punktowa jakości gry drużyny (wg algorytmu portalu WhoScored) charakteryzuje się najmniejszym zróżnicowaniem w całym zbiorze danych – współczynnik zmienności wynosi zaledwie 2,0%. Zarówno średnia (6,65 pkt), jak i mediana (6,63 pkt) przyjmują niemal identyczne wartości. Najniżej ocenionym zespołem było niemieckie Schalke 04 (6,41 pkt), które zanotowało fatalny sezon zakończony spadkiem z Bundesligi, natomiast najwyższą notę uzyskał mistrz Anglii – Manchester City (7,01 pkt). Rozkład wykazuje lekką skośność prawostronną (0,43) i brak jakichkolwiek wartości odstających, co świadczy o tym, że złożony indeks oceny gry skutecznie wygładza pojedyncze skrajności i stabilnie szereguje zespoły od najsłabszych do najlepszych.
+
+## Wykresy pudełkowe z podziałem na ligi
+
+```{r 2.2}
+data_long <- data %>%
+  pivot_longer(cols = -c(Druzyna, Liga), names_to = "Zmienna", values_to = "Wartosc")
+
+ggplot(data_long, aes(x = Liga, y = Wartosc, fill = Liga)) +
+  geom_boxplot(alpha = 0.75, outlier.colour = "red", outlier.size = 2) +
+  facet_wrap(~ Zmienna, scales = "free_y", ncol = 4) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        legend.position = "none") +
+  labs(title = "Wykresy pudełkowe poszczególnych zmiennych w podziale na ligi",
+       x = "Liga",
+       y = "Wartość")
+```
+
+- **Bramki oraz Strzały na mecz**:
+
+Najbardziej ofensywny charakter rozgrywek widoczny jest w Bundeslidze i Serie A, gdzie mediany zdobytych bramek oraz liczby oddawanych strzałów utrzymują się na najwyższym poziomie (dodatkowo w Bundeslidze rozgrywa się 34 kolejki zamiast 38, co jeszcze mocniej podkreśla jej bramkostrzelność). W Bundeslidze wyraźnie odstaje w górę Bayern Monachium (99 bramek), natomiast w Ligue 1 na tle reszty stawki mocno wyróżniają się dwie czołowe drużyny – PSG oraz Lyon/Monaco – zarówno pod względem goli, jak i strzałów na mecz. Na przeciwległym biegunie znajduje się hiszpańska LaLiga, w której mediana strzałów na mecz (ok. 10,5) oraz bramek jest najniższa spośród wszystkich badanych lig, co potwierdza jej bardziej defensywny i zachowawczy charakter.
+
+
+- **Celne podania oraz Posiadanie piłki**:
+
+Najwyższą kulturą gry i precyzją rozegrania charakteryzuje się włoska Serie A, gdzie mediana celnych podań jest najwyższa (ok. 82%), a pudełko jest najbardziej zwarte – oznacza to dużą powtarzalność techniczną wszystkich zespołów. Z kolei LaLiga cechuje się największym rozwarstwieniem w tym zakresie: obok drużyn jak FC Barcelona z celnością blisko 90% i posiadaniem powyżej 62% występują tam zespoły grające bardzo bezpośredni futbol (np. Getafe i Cadiz poniżej 70% celnych podań). Mediany posiadania piłki we wszystkich pięciu ligach oscylują niemal identycznie wokół 50%.
+
+- **Żółte i Czerwone kartki**:
+
+Wykresy dyscyplinarne ujawniają wyraźną odmienność stylów gry oraz kryteriów sędziowania. Premier League jest zdecydowanie najczyściej grającą ligą – mediana żółtych kartek jest tu najniższa (poniżej 55 na sezon), a rozkład czerwonych kartek również należy do najniższych (wspólnie z Bundesligą). Najwięcej żółtych kartek otrzymują zawodnicy w Serie A oraz LaLiga (mediany ok. 80 kartek). Z kolei pod względem wykluczeń z boiska bezkonkurencyjna okazała się francuska Ligue 1 – mediana czerwonych kartek (4,5) oraz cały rozkład są tam zauważalnie wyższe niż w pozostałych rozgrywkach, a żadna drużyna we Francji nie zakończyła sezonu bez czerwonej kartki.
+
+- **Wygrane pojedynki powietrzne:**
+
+Najmniej walki w powietrzu obserwuje się w Serie A (najniższa mediana, poniżej 15 wygranych pojedynków na mecz), gdzie dominuje gra po ziemi i taktyczne budowanie akcji. Najwyższe mediany gry w powietrzu notują Bundesliga oraz Premier League, natomiast w LaLiga pojawia się najbardziej skrajna wartość odstająca w górę (Osasuna – blisko 27 wygranych pojedynków na mecz).
+
+- **Ocena ogólna:**
+
+Najwyższą medianą oceny jakości gry wyróżnia się angielska Premier League (powyżej 6,70 pkt), przy jednoczesnym braku wartości odstających – świadczy to o bardzo wysokim i wyrównanym poziomie całej ligi. Najniższą medianę notuje LaLiga (ok. 6,55 pkt), natomiast w Ligue 1 widać silne rozwarstwienie: trzy czołowe zespoły tworzą górne wartości odstające (powyżej 6,80 pkt), podczas gdy najsłabsza drużyna wyraźnie odstaje w dół (poniżej 6,45 pkt).
+
+## Korelacje
+
+```{r 3}
+
+
+macierz_korelacji <- cor(data_clean, use = "pairwise.complete.obs")
+
+paleta_roz_nieb <- colorRampPalette(c("#E91E63", "white", "#1565C0"))(200)
+
+corrplot(macierz_korelacji, 
+         method = "color", 
+         type = "upper", 
+         col = paleta_roz_nieb,
+         addCoef.col = "black", 
+         tl.col = "black", 
+         tl.cex = 0.85,
+         number.cex = 0.7)
+
+```
+
+
+Silny blok zmiennych ofensywno-jakościowych (dodatnie korelacje): 
+
+Najwyższe współczynniki korelacji w całym zestawieniu (r = 0,85) występują pomiędzy Oceną a Bramkami oraz między Oceną a Strzałami na mecz. Oznacza to, że ogólna ocena gry drużyny jest najmocniej determinowana przez jej aktywność w ataku i skuteczność strzelecką. Bardzo silna dodatnia zależność łączy również Posiadanie piłki z Celnymi podaniami (r = 0,85), a obie te cechy silnie korelują z liczbą strzałów (r = 0,76 i r = 0,68), liczbą bramek (r = 0,72 i r = 0,69) oraz końcową oceną (r = 0,73 i r = 0,67). Wskazuje to, że drużyny dominujące w utrzymaniu piłki kreują najwięcej sytuacji bramkowych i osiągają najlepsze rezultaty.
+
+Przeciwstawność stylów gry (ujemne korelacje):
+
+Wyraźna, silna ujemna korelacja zachodzi między Wygranymi pojedynkami powietrznymi a Celnymi podaniami (r = -0,76) oraz Posiadaniem piłki (r = -0,54). Obrazuje to klasyczny podział stylów taktycznych: zespoły grające kombinacyjnie i po ziemi rzadko wdają się w walkę w powietrzu, natomiast drużyny grające bezpośrednio (długimi podaniami) wygrywają wiele pojedynków główkowych kosztem celności zagrań i kontroli nad piłką. Pojedynki powietrzne korelują również umiarkowanie ujemnie z liczbą Bramek (r = -0,50) oraz Oceną (r = -0,33).
+
+Zmienne dyscyplinarne jako odrębny wymiar:
+
+Żółte kartki wykazują umiarkowaną ujemną korelację z Oceną (r = -0,42) oraz Strzałami na mecz (r = -0,37) – zespoły częściej broniące się i zmuszone do przerywania akcji rywali faulami rzadziej zagrażają bramce przeciwnika i otrzymują niższe noty. Z kolei Czerwone kartki są niemal całkowicie nieskorelowane z pozostałymi statystykami boiskowymi (współczynniki bliskie zera, m.in. r = 0,00 z bramkami i r = -0,04 z podaniami), a jedyną zauważalną zależnością dodatnią jest ich powiązanie z Żółtymi kartkami (r = 0,37), co wynika z wykluczeń będących konsekwencją dwóch napomnień. 
 
 # 3. PCA.
 
