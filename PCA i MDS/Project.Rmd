@@ -178,7 +178,7 @@ ggplot(data_scaled_long, aes(x = Zmienna, y = Wartosc_standaryzowana, fill = Zmi
         legend.position = "none") +
   labs(title = "Rozkład analizowanych zmiennych (po standaryzacji)",
        x = "Zmienna",
-       y = "Wartość zestandaryzowana (Z-score)")
+       y = "Wartość zestandaryzowana")
 
 ```
 
@@ -226,17 +226,24 @@ Ogólna ocena punktowa jakości gry drużyny (wg algorytmu portalu WhoScored) ch
 
 ```{r 2.2}
 data_long <- data %>%
-  pivot_longer(cols = -c(Druzyna, Liga), names_to = "Zmienna", values_to = "Wartosc")
+  pivot_longer(cols = -c(Druzyna, Liga), names_to = "Zmienna", values_to = "Wartosc") %>%
+  mutate(Zmienna = factor(Zmienna, levels = colnames(data_clean)))
 
 ggplot(data_long, aes(x = Liga, y = Wartosc, fill = Liga)) +
   geom_boxplot(alpha = 0.75, outlier.colour = "red", outlier.size = 2) +
   facet_wrap(~ Zmienna, scales = "free_y", ncol = 4) +
   theme_minimal() +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1),
-        legend.position = "none") +
-  labs(title = "Wykresy pudełkowe poszczególnych zmiennych w podziale na ligi",
-       x = "Liga",
-       y = "Wartość")
+  theme(
+    axis.text.x = element_blank(),
+    axis.ticks.x = element_blank(),
+    legend.position = "bottom"
+  ) +
+  labs(
+    title = "Wykresy pudełkowe poszczególnych zmiennych w podziale na ligi",
+    x = NULL,
+    y = "Wartość",
+    fill = "Liga:"
+  )
 ```
 
 - **Bramki oraz Strzały na mecz**:
