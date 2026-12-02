@@ -537,7 +537,7 @@ Prawa góra (słaba ofensywa, ale bez walki główkowej i kartek): Schalke 04 or
 Do dalszej analizy i głównej klasyfikacji drużyn optymalnym wyborem pozostaje redukcja do dwóch głównych składowych (PC1 i PC2). Model dwuwymiarowy jest jedynym w pełni zgodnym z rygorystycznym kryterium Kaisera (lambda > 1), wyjaśnia blisko 75% całkowitej zmienności ośmiu statystyk meczowych i pozwala na przejrzystą, jednoznaczną interpretację na pojedynczym wykresie biplotu — wyraźnie oddzielając jakość ofensywno-techniczną (PC1) od dyscypliny boiskowej (PC2).Jednocześnie rozszerzenie modelu o trzeci wymiar (PC3) stanowi wartościowe uzupełnienie analityczne. Choć trzecia składowa nie przekracza progu jedności (lambda_3 = 0,83), podnosi poziom wyjaśnionej wariancji do 84,70% i ujawnia istotne niuanse taktyczne niewidoczne w rzucie 2D — przede wszystkim oddziela brutalne faule skutkujące czerwonymi kartkami oraz fizyczną grę w powietrzu od rutynowych żółtych kartek. Z tego względu model 2D przyjmujemy jako model podstawowy, natomiast model 3D traktujemy jako pogłębioną analizę pomocniczą.
 
 
-# MDS
+# 4. MDS
 
 ## Klasyczne skalowanie wielowymiarowe
 
@@ -688,6 +688,7 @@ ggplot(df_2k, aes(x = Dim1, y = Dim2, color = Liga)) +
   ) +
   theme_light()
 ```
+
 Współczynnik STRESS = 21,98% odzwierciedla fakt, że zniekształcenie macierzy odległości jest mniejsze niż przy redukcji do jednego wymiaru. Na wykresie obserwujemy większe skupisko drużyn w centrum, występują również outlinery. Po raz kolejny nie występuje wyraźny podział ze względu na przynależność do konkretnej ligi, chociaż możemy zauważyć, że:
 
 * "Premier League" ma wartości oscylujące między 0 a 2 w drugim wymiarze (z jedną wartością odstającą);
@@ -727,7 +728,7 @@ Macierz różnicy odległości dla pierwszych 5 drużyn:
 round(d_roznica[1:5, 1:5], 2)
 ```
 
-Opis.
+Widzimy, że zniekształcenie pierwotnej macierzy odległości między obiektami jest tu najmniejsze. Z trzech sprawdzanych wymiarów dla tej metody, redukcja do 3 będzie najlepszym rozwiązaniem. Żadna z różnic nie przekracza wartości 1. Jeśli chodzi o pare "Bayern Munich" - "Manchester City", obserwujemy znaczną poprawę, niż przy przejściu z 1 na 2 wymiary. Oprócz tego skalowanie 3-wymiarowe jest lepszym wariantem dla dryżyn takich jak: "Barcelona" - "Bayern Munich" (z 1,24 na 0,43), "Bayern Munich" - "Real Madrid" (z 1,11 na 0,36). Są też takie pary, dla których różnica się nie zmniejszyła, ale wyniki i tak sa zadowalające.
 
 Sprawdźmy ile wynosi współczynnik STRESS i zwizualizujmy rzutowanie, zachowując podział na ligi:
 
@@ -763,37 +764,97 @@ plot_ly(
   )
 ```
 
-Opis.
+Wynik współczunnika STRESS potwierdza, że redukcja do 3 wymiarów jest najlepszym wyborem. Wykres nie ujawnia nowych widocznych skupisk. Punkty są skoncentrowane wokół środka z występującymi wartościami odstającymi. Po raz kolejny drużyny nie dzielą się ze względu na ligi a styl gry. Największym rozrzutem wartości charakteryzują się "LaLiga" i "Ligue 1", "Premier League" natomiast najbardziej skupia się wokół 0.
+
 
 ### Wartości odstające
 
-```{r 24}
+Spójrzmy na statystyki drużyn które osiągnęły skrajne wartości w wyniku skalowania. Spróbujmy określić czym się charakteryzują, jakie zmienne mogły wpłynąć na to, że stały się outlinerami.
 
+Moim progiem za pomocą, którego będę odzielać outlinery jest 2. Buduję trzy ramki danych (odpowiadające trzem wymiarom) które zawierają zespoły z wynikiem > 2. 
+
+```{r 24}
+prog_z <- 2
+
+dim1 <- mds_klasyk_3k[, 1]
+dim2 <- mds_klasyk_3k[, 2]
+dim3 <- mds_klasyk_3k[, 3]
+
+data_bez_kolumny_druzyn <- data[, setdiff(names(data), "Druzyna"), drop = FALSE]
+wsp_po_skalowaniu <- data.frame(
+  Dim1 = dim1,
+  Dim2 = dim2,
+  Dim3 = dim3,
+  row.names = rownames(data_bez_kolumny_druzyn)
+)
+
+id1 <- abs(dim1) > prog_z
+outliery_dim1 <- cbind(data_bez_kolumny_druzyn[id1, , drop = FALSE], wsp_po_skalowaniu[id1, , drop = FALSE])
+outliery_dim1 <- outliery_dim1[order(abs(outliery_dim1$Dim1), decreasing = TRUE), , drop = FALSE]
+
+id2 <- abs(dim2) > prog_z
+outliery_dim2 <- cbind(data_bez_kolumny_druzyn[id2, , drop = FALSE], wsp_po_skalowaniu[id2, , drop = FALSE])
+outliery_dim2 <- outliery_dim2[order(abs(outliery_dim2$Dim2), decreasing = TRUE), , drop = FALSE]
+
+id3 <- abs(dim3) > prog_z
+outliery_dim3 <- cbind(data_bez_kolumny_druzyn[id3, , drop = FALSE], wsp_po_skalowaniu[id3, , drop = FALSE])
+outliery_dim3 <- outliery_dim3[order(abs(outliery_dim3$Dim3), decreasing = TRUE), , drop = FALSE]
 ```
 
+Outlinery dla jednego wymiaru:
 
-Opis i kod.
+```{r 25}
+head(outliery_dim1)
+```
+
+Drużyny charakteryzujące się największymi ujemnymi wynikami `Dim1` mają wysokie oceny jakości gry (średnia to 6,65), duży odsetek celnych podań (prawie 10% więcej od średniej), wysoki czas posiadania piłki, liczbą strzałów na mecz trochę powyżej średniej i prawie dwukrotnością liczby bramek na sezon w porównaniu do średniej. Największe dodatnie wartości `Dim1` przypadają zespołom, które odznaczają się wysoką liczbą wygranych pojedunków powietrznych, odsetkiem celnych podań poniżej średniej, przecietną liczbą strzałów na mecz i niskim wynikiem jeśli chodzi o strzelone bramki. Możemy więc stwierdzić, że wartości minusowe będą osiągać drużyny grające agresywnie, dominujące boisko i zdubywające dużo bramek, natomiast po przeciwnej stronie znajdują się składy prowadzące grę defensywną, z mniejszą kontrolą nad piłką.
+
+Outlinery dla drugiego wymiaru:
+
+```{r 26}
+head(outliery_dim2)
+```
+
+Jeśli chodzi o różnicę między zespołami osiągającymi największe dodatnie a ujemne wartości `Dim2`, należy zwrócić uwagę na liczbę bramek, żółtych i czerwonych kartek oraz wygranych pojedynków w powietrzu. Możemy to opisać w ten sposób:
+
+* obiekty z ujemnym wynikiem - celnie strzelane bramki i wykonane podania ale wysoka ilość żółtych i czerwonych kartek
+* obiekty z dodatnim wynikiem - ilość zdobytych bramek poniżej średniej, częste walki w powietrzu, ale mała ilość żółtych oraz czerwonych kartek
+
+Możemy powiedzieć, że przy skalowaniu dwuwymiarowym zmiennymi które zaczęły odgrywać większą role są nakładane kary za przewinienia.
+
+Outlinery dla trzeciego wymiaru:
+
+```{r 27}
+head(outliery_dim3)
+```
+Tutaj trudno stwierdzić co wyróżnia dane drużyny. Jedyna reguła, którą możnaby przypisać to to, że outlinery z ujemną wartością `Dim3` mają mniej czerwonych kartek, niż te z wynikiem dodatnim.
+
 
 ## Niemetryczne skalowanie wielowymiarowe
 
-```{r 25}
+Korzystam z wcześniej obliczonej macierzy odległości. Wyznaczam współczynnik STRESS dla k od 1 do 3:
+
+```{r 28, message=FALSE}
 mds_niemetr_1k <- isoMDS(d, k = 1)
 mds_niemetr_2k <- isoMDS(d, k = 2)
 mds_niemetr_3k <- isoMDS(d, k = 3)
 
 mds_porownanie_metod <- data.frame(
   k = c(1:3),
-  klasyczne_skalowanie = c(stress_klasyk_1k, stress_klasyk_2k, stress_klasyk_3k),
-  niemetryczne_skalowanie = c(mds_niemetr_1k$stress, mds_niemetr_2k$stress, mds_niemetr_3k$stress)
+  klasyczne_skalowanie = c(round(stress_klasyk_1k, 2), round(stress_klasyk_2k, 2), round(stress_klasyk_3k, 2)),
+  niemetryczne_skalowanie = c(round(mds_niemetr_1k$stress, 2), round(mds_niemetr_2k$stress, 2), round(mds_niemetr_3k$stress, 2))
 )
+```
 
+```{r 29}
 mds_porownanie_metod
 ```
 
-Wbieramy dla k = 3.
-Robimy wykres
+Widzimy, że wynik wpółczynnika STRESS znacznie się poprawił dla skalowania niemetrycznego. Ostatecznie dla k = 3 jesteśmy w stanie osiągnąć `STRESS = 7,44%`, co jest bardzo dobrym wynikiem jak dla 98 obiektów.
 
-```{r 26}
+Wizualizacja rzutowania na trzeci wymiar, z podziałem na ligi:
+
+```{r 30}
 df_3k_niemetr <- data.frame(
   Dim1 = mds_niemetr_3k$points[, 1],
   Dim2 = mds_niemetr_3k$points[, 2],
@@ -814,7 +875,7 @@ plot_ly(
   marker = list(size = 5, opacity = 0.85)
 ) %>%
   layout(
-    title = paste0("Skalowanie Kruskala dla k = 3 | STRESS: ", round(mds_niemetr_3k$stress, 2), "%"),
+    title = paste0("Skalowanie niemetryczne dla k = 3 | STRESS: ", round(mds_niemetr_3k$stress, 2), "%"),
     scene = list(
       xaxis = list(title = "Wymiar 1"),
       yaxis = list(title = "Wymiar 2"),
@@ -823,8 +884,21 @@ plot_ly(
   )
 ```
 
-Opis
+Na wykresie możemy zaobserwować:
+
+* skupienie punktów w centralnej częsci wykresu z występującymi outlinerami
+* brak wyraźnego podziału na skupiska
+* drużyny nie są zróżnicowane pod kątem ligi tylko pozostałych zmiennych
+* wymiar 1 ma największy rozrzut, wyraźne wysunięcie punktów po prawej stronie (powyżej 0), największą rozpiętością wyróżnia się "LaLiga"
+* dla wymiaru 2 "Bundesliga" i "Premier League" plasują się powyżej zera, "Serie A" i "Ligue 1" oscylują wokół i poniżej zera, natomiast "LaLiga" wyróżnia się największym rozrzutem punktów
+* wymiar 3 również nie odznacza się skupiskami, punkty rozkładają się wokół płaszczyzny zerowej w sposób równomierny
+
+### Wartości odstające
+
+67
 
 ## Porównanie metod
 
 Opis
+
+# 5. Podsumowanie
