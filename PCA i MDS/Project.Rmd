@@ -544,7 +544,7 @@ Do dalszej analizy i głównej klasyfikacji drużyn optymalnym wyborem pozostaje
 
 ## Klasyczne skalowanie wielowymiarowe
 
-Ze względu, że dotyczy ono zmiennych metrycznych, będziemy brać pod uwagę wszystkie zmienne oprócz zmiennej "Liga", zmienna "Drużyna" będzie służyła jako etykieta obiektów. Używam współczynnika STRESS.
+Za pomocą tej mtody będę zmniejszać wymiar danych przy jak najmniejszym zniekształceniu prawdziwych odległości między obiektami. Do oceny jakości rzutowania wykorzystam współczynnik STRESS.
 
 Standaryzyję zmienne i wyznaczam macierz odległości.
 
@@ -599,9 +599,9 @@ round(d_roznica[1:5, 1:5], 2)
 ```
 
 
-Możemy zaobserwować, że różnice są znaczne. Na przykład dla pary drużyn "Manchester City" - "Paris Saint-German" odległości różnią się od siebie o 2,63, "Bayern Munich" - "Paris Saint-German" o 2,79. Nie wszystkie odległości odstają od siebie o prawie 3 jednostki, lecz nadal możemy stwierdzić, że jest to niedokładne dopasowanie.
+Możemy zaobserwować, że różnice są znaczne. Na przykład dla par drużyn Manchester City - Paris Saint-German odległości różnią się od siebie o 2,64, Bayern Munich - Paris Saint-German o 2,79. Nie wszystkie odległości odstają od siebie o prawie 3 jednostki, lecz nadal możemy stwierdzić, że jest to niedokładne dopasowanie.
 
-Sprawdźmy ile wynosi współczynnik STRESS i zwizualizujmy rzutowanie. Grupuję drużyny według zmiennej "Liga" dla czytelności wyników i dalszej analizy:
+Sprawdźmy ile wynosi współczynnik STRESS i zwizualizujmy rzutowanie. Grupuję drużyny według zmiennej `Liga` dla czytelności wyników i dalszej analizy:
 
 ```{r 13}
 
@@ -634,11 +634,11 @@ ggplot(df_1k, aes(x = Dim1, y = 0, color = Liga)) +
 
 ```
 
-Wartość współczynnika STRESS (38,48%) jest wysoki, co potwierdza wnioski z analizy macierzy odległości przed i po skalowaniu - rzutowanie jednowymiarowe znacznie zniekształca orginalne odległości. Na wartość miary dopasowania może dodatkowo wpływać fakt, że analizyjemy 98 drużyn, co niewykluczone zawyża wynik współczynnika. Z wykresu możemy także wywnioskować, że nie ma lig, w których gracze odznaczali by się jednolitym stylem gry. Przeskalowane wartości rozciągają się na całej osi, nie obserwujemy odznaczających się skupisk na tle danych lig. Oznacza to, że drużyny nie dzielą się ze względu na ligę, a specyfikę i jakość gry. Jeśli jednak skupiamy się na poszczególnych ligach, warto zwrócić uwagę na "LaLiga" i "Premier League", jako obiekty, które charakteryzują się największym rozrzutem wyników swoich zawodników, oraz ligę "Serie A", dla której nie obserwujamy tak dużo wartości odstających.
+Wartość współczynnika STRESS (38,48%) jest wysoka, co potwierdza wnioski z analizy macierzy odległości przed i po skalowaniu - rzutowanie jednowymiarowe znacznie zniekształca orginalne odległości. Na wartość miary dopasowania może dodatkowo wpływać fakt, że analizyjemy 98 drużyn, co niewykluczone zawyża wynik współczynnika. Z wykresu możemy także wywnioskować, że nie ma lig, w których gracze odznaczali by się jednolitym stylem gry. Przeskalowane wartości rozciągają się na całej osi, nie obserwujemy odznaczających się skupisk na tle danych lig. Oznacza to, że drużyny nie dzielą się ze względu na ligę, a specyfikę i jakość gry. Jeśli jednak skupiamy się na poszczególnych ligach, warto zwrócić uwagę na LaLige i Premier League, jako obiekty, które charakteryzują się największym rozrzutem wyników swoich zawodników, oraz ligę Serie A, dla której nie obserwujamy tak dużo wartości odstających.
 
 Ponieważ wyniki dla k = 1 nie są zadowalające redukuję obiekty do 2 wymiarów.
 
-### Redukcja do 2 wymiarów
+### Redukcja do dwóch wymiarów
 
 ```{r 14}
 # k = 2
@@ -667,9 +667,9 @@ Macierz różnicy odległości dla pierwszych 5 drużyn:
 round(d_roznica[1:5, 1:5], 2)
 ```
 
-W porównaniu z rzutowaniem jednowymiarowym obserwujemy poprawę jakości dopasowania. Dla niektórych par jak np. "Bayern Munich" - "Manchester City", "Barcelona" - "Real Madrid", nie jest ono diametralnie lepsze (1,51 a 1,53 oraz 0,30 i 0,54), ale widzimy zmniejszenie się róznic między macierzami odległości. Aby to zobaczyć możemy spojrzeć m.in. na drużyny "Manchester City" - "Paris Saint-German" (0,07 z 2,64) oraz "Paris Saint-Germain " - "Bayern Munich" (0,21 z 2,79).
+W porównaniu z rzutowaniem jednowymiarowym obserwujemy poprawę jakości dopasowania. Dla niektórych par jak np. Bayern Munich - Manchester City, Barcelona - Real Madrid, nie jest ona diametralnie lepsza (1,51 a 1,53 oraz 0,30 i 0,54), ale widzimy zmniejszenie się różnic między macierzami odległości. Aby to zobaczyć możemy spojrzeć m.in. na drużyny Manchester City - Paris Saint-German (0,07 z 2,64) oraz Paris Saint-Germain  - Bayern Munich (0,21 z 2,79).
 
-Sprawdźmy ile wynosi współczynnik STRESS i zwizualizujmy rzutowanie, również stosując podział na Ligi:
+Sprawdźmy ile wynosi współczynnik STRESS i zwizualizujmy rzutowanie, również stosując podział na ligi:
 
 ```{r 18}
 stress_klasyk_2k <- sqrt(sum((d_przed - d_po)^2) / sum(d_przed^2)) * 100
@@ -692,14 +692,14 @@ ggplot(df_2k, aes(x = Dim1, y = Dim2, color = Liga)) +
   theme_light()
 ```
 
-Współczynnik STRESS = 21,98% odzwierciedla fakt, że zniekształcenie macierzy odległości jest mniejsze niż przy redukcji do jednego wymiaru. Na wykresie obserwujemy większe skupisko drużyn w centrum, występują również outlinery. Po raz kolejny nie występuje wyraźny podział ze względu na przynależność do konkretnej ligi, chociaż możemy zauważyć, że:
+Współczynnik `STRESS = 21,98%` odzwierciedla fakt, że zniekształcenie macierzy odległości jest mniejsze niż przy redukcji do jednego wymiaru. Na wykresie obserwujemy większe skupisko drużyn w centrum, występują również outlinery. Po raz kolejny nie obserwujemy wyraźnego podziału ze względu na przynależność do konkretnej ligi, chociaż możemy zauważyć, że:
 
-* "Premier League" ma wartości oscylujące między 0 a 2 w drugim wymiarze (z jedną wartością odstającą);
-* drużyny ligi "LaLiga" są zróznicowane zarówno w pierwszym, jak i drugim wymiarze;
-* dla "Ligue 1" również obserwujemy rozrzucenie punktów, choć bardziej w drugim, niż w pierwszym wymiarze;
-* "Bundesliga" zachowuję się podobnie do "Premier League", jesli chodzi o rozpiętość wartości.
+* Premier League ma wartości oscylujące między 0 a 2 w drugim wymiarze (z jedną wartością odstającą);
+* drużyny ligi LaLiga są zróżnicowane zarówno w pierwszym, jak i drugim wymiarze;
+* dla Ligue 1 również obserwujemy rozrzucenie punktów, choć bardziej w drugim, niż w pierwszym wymiarze;
+* Bundesliga zachowuję się podobnie do Premier League, jeśli chodzi o rozpiętość wartości.
 
-Poniważ wynik wspłoczunnika STRESS wciąż prezentuję się dość słabo (nawet biorąc pod uwagę, że rozważamy 98 obiektów) zmieniam liczbę wymiarów na 3.
+Poniważ wynik współczynnika STRESS wciąż prezentuję się dość słabo (nawet biorąc pod uwagę, że rozważamy 98 obiektów) zmieniam liczbę wymiarów na 3.
   
 
 ### Redukcja do trzech wymiarów
@@ -731,7 +731,7 @@ Macierz różnicy odległości dla pierwszych 5 drużyn:
 round(d_roznica[1:5, 1:5], 2)
 ```
 
-Widzimy, że zniekształcenie pierwotnej macierzy odległości między obiektami jest tu najmniejsze. Z trzech sprawdzanych wymiarów dla tej metody, redukcja do 3 będzie najlepszym rozwiązaniem. Żadna z różnic nie przekracza wartości 1. Jeśli chodzi o pare "Bayern Munich" - "Manchester City", obserwujemy znaczną poprawę, niż przy przejściu z 1 na 2 wymiary. Oprócz tego skalowanie 3-wymiarowe jest lepszym wariantem dla dryżyn takich jak: "Barcelona" - "Bayern Munich" (z 1,24 na 0,43), "Bayern Munich" - "Real Madrid" (z 1,11 na 0,36). Są też takie pary, dla których różnica się nie zmniejszyła, ale wyniki i tak sa zadowalające.
+Widzimy, że zniekształcenie pierwotnej macierzy odległości między obiektami jest tu najmniejsze. Z trzech sprawdzanych wymiarów dla tej metody, redukcja do 3 będzie najlepszym rozwiązaniem. Żadna z różnic nie przekracza wartości 1. Jeśli chodzi o pare Bayern Munich - Manchester City, obserwujemy znaczną poprawę, niż przy przejściu z 1 na 2 wymiary. Oprócz tego skalowanie 3-wymiarowe jest lepszym wariantem dla dryżyn takich jak: Barcelona - Bayern Munich (z 1,24 na 0,43), Bayern Munich - Real Madrid (z 1,11 na 0,36). Są też takie pary, dla których różnica się nie zmniejszyła, ale wyniki i tak sa zadowalające.
 
 Sprawdźmy ile wynosi współczynnik STRESS i zwizualizujmy rzutowanie, zachowując podział na ligi:
 
@@ -767,14 +767,14 @@ plot_ly(
   )
 ```
 
-Wynik współczunnika STRESS potwierdza, że redukcja do 3 wymiarów jest najlepszym wyborem. Wykres nie ujawnia nowych widocznych skupisk. Punkty są skoncentrowane wokół środka z występującymi wartościami odstającymi. Po raz kolejny drużyny nie dzielą się ze względu na ligi a styl gry. Największym rozrzutem wartości charakteryzują się "LaLiga" i "Ligue 1", "Premier League" natomiast najbardziej skupia się wokół 0.
+Wynik współczunnika STRESS potwierdza, że redukcja do 3 wymiarów jest najlepszym wyborem. Wykres nie ujawnia nowych widocznych skupisk. Punkty są skoncentrowane wokół środka z występującymi wartościami odstającymi. Po raz kolejny drużyny nie dzielą się ze względu na ligi a styl gry. Największym rozrzutem wartości charakteryzują się LaLiga i Ligue 1, Premier League natomiast najbardziej skupia się wokół 0.
 
 
 ### Wartości odstające
 
 Spójrzmy na statystyki drużyn które osiągnęły skrajne wartości w wyniku skalowania. Spróbujmy określić czym się charakteryzują, jakie zmienne mogły wpłynąć na to, że stały się outlinerami.
 
-Moim progiem za pomocą, którego będę odzielać outlinery jest 2. Buduję trzy ramki danych (odpowiadające trzem wymiarom) które zawierają zespoły z wynikiem > 2. 
+Moim progiem za pomocą, którego będę oddzielać outlinery jest 2. Buduję trzy ramki danych (odpowiadające trzem wymiarom) które zawierają zespoły z wynikiem > 2. 
 
 ```{r 24}
 prog_z <- 2
@@ -804,15 +804,15 @@ outliery_dim3 <- cbind(data_bez_kolumny_druzyn[id3, , drop = FALSE], wsp_po_skal
 outliery_dim3 <- outliery_dim3[order(abs(outliery_dim3$Dim3), decreasing = TRUE), , drop = FALSE]
 ```
 
-Outlinery dla jednego wymiaru:
+**Outlinery dla jednego wymiaru:**
 
 ```{r 25}
 head(outliery_dim1)
 ```
 
-Drużyny charakteryzujące się największymi ujemnymi wynikami `Dim1` mają wysokie oceny jakości gry (średnia to 6,65), duży odsetek celnych podań (prawie 10% więcej od średniej), wysoki czas posiadania piłki, liczbą strzałów na mecz trochę powyżej średniej i prawie dwukrotnością liczby bramek na sezon w porównaniu do średniej. Największe dodatnie wartości `Dim1` przypadają zespołom, które odznaczają się wysoką liczbą wygranych pojedunków powietrznych, odsetkiem celnych podań poniżej średniej, przecietną liczbą strzałów na mecz i niskim wynikiem jeśli chodzi o strzelone bramki. Możemy więc stwierdzić, że wartości minusowe będą osiągać drużyny grające agresywnie, dominujące boisko i zdobywające dużo bramek, natomiast po przeciwnej stronie znajdują się składy prowadzące grę defensywną, z mniejszą kontrolą nad piłką.
+Drużyny charakteryzujące się największymi ujemnymi wynikami `Dim1` mają wysokie oceny jakości gry (średnia to 6,65), duży odsetek celnych podań (prawie 10% więcej od średniej), wysoki czas posiadania piłki, liczbę strzałów na mecz klasujących się trochę powyżej średniej i prawie dwukrotną liczbę bramek na sezon w porównaniu do średniej. Największe dodatnie wartości `Dim1` przypadają zespołom, które odznaczają się wysoką liczbą wygranych pojedunków powietrznych, odsetkiem celnych podań poniżej średniej, przecietną liczbą strzałów na mecz i niskim wynikiem jeśli chodzi o strzelone bramki. Możemy więc stwierdzić, że wartości minusowe będą osiągać drużyny grające agresywnie, dominujące boisko i zdobywające dużo bramek, natomiast po przeciwnej stronie znajdują się składy prowadzące grę defensywną, z mniejszą kontrolą nad piłką.
 
-Outlinery dla drugiego wymiaru:
+**Outlinery dla drugiego wymiaru:**
 
 ```{r 26}
 head(outliery_dim2)
@@ -825,7 +825,7 @@ Jeśli chodzi o różnicę między zespołami osiągającymi największe dodatni
 
 Możemy powiedzieć, że przy skalowaniu dwuwymiarowym zmiennymi które zaczęły odgrywać większą role są nakładane kary za przewinienia.
 
-Outlinery dla trzeciego wymiaru:
+**Outlinery dla trzeciego wymiaru:**
 
 ```{r 27}
 head(outliery_dim3)
@@ -837,19 +837,16 @@ Tutaj trudno stwierdzić co wyróżnia dane drużyny. Jedyna reguła, którą mo
 
 Korzystam z wcześniej obliczonej macierzy odległości. Wyznaczam współczynnik STRESS dla k od 1 do 3:
 
-```{r 28, message=FALSE}
-mds_niemetr_1k <- isoMDS(d, k = 1)
-mds_niemetr_2k <- isoMDS(d, k = 2)
-mds_niemetr_3k <- isoMDS(d, k = 3)
+```{r 28}
+mds_niemetr_1k <- isoMDS(d, k = 1, trace = FALSE)
+mds_niemetr_2k <- isoMDS(d, k = 2, trace = FALSE)
+mds_niemetr_3k <- isoMDS(d, k = 3, trace = FALSE)
 
 mds_porownanie_metod <- data.frame(
   k = c(1:3),
   klasyczne_skalowanie = c(round(stress_klasyk_1k, 2), round(stress_klasyk_2k, 2), round(stress_klasyk_3k, 2)),
   niemetryczne_skalowanie = c(round(mds_niemetr_1k$stress, 2), round(mds_niemetr_2k$stress, 2), round(mds_niemetr_3k$stress, 2))
 )
-```
-
-```{r 29}
 mds_porownanie_metod
 ```
 
@@ -889,11 +886,11 @@ plot_ly(
 
 Na wykresie możemy zaobserwować:
 
-* skupienie punktów w centralnej częsci wykresu z występującymi outlinerami
+* skupienie punktów w centralnej części wykresu z występującymi outlinerami
 * brak wyraźnego podziału na skupiska
 * drużyny nie są zróżnicowane pod kątem ligi tylko pozostałych zmiennych
-* wymiar 1 ma największy rozrzut, wyraźne wysunięcie punktów po prawej stronie (powyżej 0), największą rozpiętością wyróżnia się "LaLiga"
-* dla wymiaru 2 "Bundesliga" i "Premier League" plasują się powyżej zera, "Serie A" i "Ligue 1" oscylują wokół i poniżej zera, natomiast "LaLiga" wyróżnia się największym rozrzutem punktów
+* wymiar 1 ma największy rozrzut, wyraźne wysunięcie punktów po prawej stronie (powyżej 0), największą rozpiętością wyróżnia się LaLiga
+* dla wymiaru 2 Bundesliga i Premier League plasują się powyżej zera, Serie A i Ligue 1 oscylują wokół i poniżej tej wartości, natomiast LaLiga wyróżnia się największym rozrzutem punktów
 * wymiar 3 również nie odznacza się skupiskami, punkty rozkładają się wokół płaszczyzny zerowej w sposób równomierny
 
 ### Wartości odstające
@@ -927,15 +924,15 @@ outliery_niemetr_dim3 <- cbind(data_bez_kolumny_druzyn[id3, , drop = FALSE], wsp
 outliery_niemetr_dim3 <- outliery_niemetr_dim3[order(abs(outliery_niemetr_dim3$Dim3), decreasing = TRUE), , drop = FALSE]
 ```
 
-Dla pierwszego wymiaru:
+**Dla pierwszego wymiaru:**
 
 ```{r 32}
 head(outliery_niemetr_dim1)
 ```
 
-Patrząc na zmiennie takie jak: `Bramki`, `Strzaly_na_mecz`, `Posiadanie piłki`, `Celna_podania`, `Wygrane_pojedynki_powietrzne` możemy stwierdzić, że drużyny osiągajace wartości skrajne dzielą się na te o ofensywnym charakterze gry (lewa strona skali) i te, które preferują bardziej zachowawczy styl rozgrywki. Pokrywa się to z analizą wartości odstających dla skalowania klasycznego.
+Patrząc na zmiennie takie jak: `Bramki`, `Strzaly_na_mecz`, `Posiadanie piłki`, `Celna_podania`, `Wygrane_pojedynki_powietrzne` możemy stwierdzić, że drużyny osiągajace wartości skrajne dzielą się na te o ofensywnym charakterze gry (lewa strona skali) i te, które preferują bardziej zachowawczy styl rozgrywki(prawa strona). Pokrywa się to z analizą wartości odstających dla skalowania klasycznego.
 
-Dla drugiego wymiaru:
+**Dla drugiego wymiaru:**
 
 ```{r 33}
 head(outliery_niemetr_dim2)
@@ -943,7 +940,7 @@ head(outliery_niemetr_dim2)
 
 Jeśli chodzi o drugi wymiar, tutaj, tak jak i w skalowaniu klasycznym, widać nacisk na zmienne mówiące o karach za nieczystą grę (tj. `Zolte_kartki` i `Czerwone_kartki`). Dostrzegamy też różnicę w wartościach wygranych pojedynków główkowych, dla oulinerów dodatnich i ujemnych.
 
-Dla trzeciego wymiaru:
+**Dla trzeciego wymiaru:**
 
 ```{r 34}
 head(outliery_niemetr_dim3)
@@ -959,14 +956,14 @@ W projekcie wykorzystano dwie metody redukcji wielowymiarowości danych: PCA i M
 W wyniku zastosowania PCA wyłoniono dwie główne składowe:
 
 * PC1 - dzieli obiekty na dryżyny o ofensywnym stylu gry, z dużą kontrolą nad przebiegiem rozgrywki (ujemna korelacja) a zespoły priorytetyzujące walkę defensywną z naciskiem na grę w powietrzu;
-* PC2 - tutaj nacisk rozstał położony na agresywność graczy i zmienne opisujące kary dyscyplinarne
+* PC2 - tutaj akcent rozstał położony na agresywność graczy i zmienne opisujące kary dyscyplinarne.
 
 Analiza została również dodatkowo rozszerzona o trzecią składową (dla której lambda = 0,83 co jest bliskie 1), w wyniku czego ilość żółtych i czerwonych kartek przestała być traktowana jako współny wymiar nieczystej gry. W PC3 na pierwszy plan wyszły zmianne `Czerwone_kartki` oraz `Wygrane_pojedynki_powietrzne`. Mają one wysokie ujemne wartości dla PC3 i pozwalają wyróżnić drużyny grające bardzo fizycznie w powietrzu oraz łapiące dużą liczbę czerwonych kartek oraz te unikające pojedynków główkowych i wykluczeń, stawiające na bezpieczne podania po ziemi.
 
-Stosując metodę MDS wykonano rzutowanie danych na trzy wymiary. Użyto klasycznego skalowania wielowymiarowego oraz niemetrycznego i kierując się wynikiem współczynnik STRESS można stwierdzić, że najlepszym wyborem dla tej metody będzie wykorzystanie skalowania niemetrycznego dla k = 3 (`STRESS = 7,44%`). Biorąc pod uwagę wnioski z PCA i MDS, które nie do końca się pokrywają, ostatecznie wybór liczby wymiarów będzie zależeć od celu dalszej analizy. Wariant dwuwymiarowy lepiej służy przejrzystej wizualizacji i syntetycznemu przedstawieniu głównych zależności, natomiast wariant trójwymiarowy warto wybrać wówczas, gdy priorytetem jest dokładniejsze odtworzenie relacji między obiektami oraz uchwycenie drobniejszych różnic w dalszych etapach analizy. Warto również zaznaczyć, że dla oby metod zostałą zachowana spójna interpretacja merytoryczna wymiarów (wymiar 1 - wysoka jakość techiniczna gry kontra walka w defensywie; wymiar 2 - nacisk na kary dyscyplinarne; wymiar 3 - duże znaczenie czerwonych kartek).
+Stosując metodę MDS wykonano rzutowanie danych na trzy wymiary. Użyto klasycznego skalowania wielowymiarowego oraz niemetrycznego i kierując się wynikiem współczynnika STRESS można stwierdzić, że najlepszym wyborem dla tej metody jest wykorzystanie skalowania niemetrycznego dla k = 3 (`STRESS = 7,44%`). Biorąc pod uwagę wnioski z PCA i MDS, które nie do końca się pokrywają, ostatecznie wybór liczby wymiarów będzie zależeć od celu dalszej analizy. Wariant dwuwymiarowy lepiej służy przejrzystej wizualizacji i syntetycznemu przedstawieniu głównych zależności, natomiast wariant trójwymiarowy warto wybrać wówczas, gdy priorytetem jest dokładniejsze odtworzenie relacji między obiektami oraz uchwycenie drobniejszych różnic w dalszych etapach analizy. Warto również zaznaczyć, że dla oby metod została zachowana spójna interpretacja merytoryczna wymiarów (wymiar 1 - wysoka jakość techniczna gry kontra walka w defensywie; wymiar 2 - nacisk na kary dyscyplinarne; wymiar 3 - duże znaczenie czerwonych kartek).
 
 ## Wady i zalety obu metod
 
 Analiza głównych składowych opiera się na liniowych kombinacjach zmiennych a ładunki czynnikowe wprost pokazują, które zmienne budują daną oś i z jakim znakiem. Plusem jest tu także ortogonalność składowych, co porządkuje przestrzeń i pozwala rozdzielać niezależne kierunki zmienności. Jest to deterministyczny i szybki algorytm, któremu towarzyszą jasne kryteria wybory liczby składowych. Jeśli chodzi o ograniczenia PCA to jest to: złożenie liniowości, wrażliwość na wartości odstające i skalę, wymóg pracy na cechach ilościowych.
 
-Skalowanie wielowymiarowe skupia się na odtworzeniu podobieństwa między parami obiektów, co bywa naturalniejsze przy badaniu profili czy mapowaniu podobieństw. Daje nam również swobodę wybory miary odległości, a skalowanie metody niemetryczne lepiej radzą sobie z nieliniowością, skośnością czy niejednorodnością skal niż sztywne odwzorowanie liniowe. W interpretacji poziomu znikształcenia relacji odległościowych pomagają nam również współczynniki m.in. STRESS. Co do wad MDS: trudniejsza bezpośrednia interpretacja osi, wzrost wskaźnika STRESS wraz z liczbą obiektów i malejącym k, ryzyko minimów lokalnych i wrażliwość na inicjalizację.
+Skalowanie wielowymiarowe skupia się na odtworzeniu podobieństwa między parami obiektów, co bywa naturalniejsze przy badaniu profili czy mapowaniu podobieństw. Daje nam również swobodę wyboru miary odległości, a metody skalowania niemetrycznego lepiej radzą sobie z nieliniowością, skośnością czy niejednorodnością skal niż sztywne odwzorowanie liniowe. W interpretacji poziomu znikształcenia relacji odległościowych pomagają nam również współczynniki m.in. STRESS. Co do wad MDS: trudniejsza bezpośrednia interpretacja osi, wzrost wskaźnika STRESS wraz z liczbą obiektów i malejącym k, ryzyko minimów lokalnych i wrażliwość na inicjalizację.
