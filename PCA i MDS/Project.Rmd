@@ -504,14 +504,13 @@ Po uwzględnieniu wszystkich trzech wymiarów wkład wszystkich ośmiu zmiennych
 
 fviz_pca_var(pca, axes = c(1, 3), repel = TRUE,
                         title = "Koło korelacji: Dim1 vs Dim3")
-
-
 ```
 
 Wektor Zolte_kartki leży całkowicie płasko na osi poziomej (Dim3 = 0), co potwierdza, że trzeci wymiar w ogóle od nich nie zależy. Z kolei Czerwone_kartki kierują się pionowo w dół wzdłuż ujemnej półosi Dim3, oddzielając wykluczenia od zwykłych napomnień. 
 W górę (dodatnie Dim3) kierują się Celne_podania, natomiast w dół (ujemne Dim3) silnie ciągną Wygrane_pojedynki_powietrzne oraz Czerwone_kartki.
 
-```{r.10}
+
+```{r 35}
 fviz_pca_biplot(pca, axes = c(1, 3),
                           repel = TRUE,
                           col.var = "firebrick",
@@ -807,7 +806,7 @@ Outlinery dla jednego wymiaru:
 head(outliery_dim1)
 ```
 
-Drużyny charakteryzujące się największymi ujemnymi wynikami `Dim1` mają wysokie oceny jakości gry (średnia to 6,65), duży odsetek celnych podań (prawie 10% więcej od średniej), wysoki czas posiadania piłki, liczbą strzałów na mecz trochę powyżej średniej i prawie dwukrotnością liczby bramek na sezon w porównaniu do średniej. Największe dodatnie wartości `Dim1` przypadają zespołom, które odznaczają się wysoką liczbą wygranych pojedunków powietrznych, odsetkiem celnych podań poniżej średniej, przecietną liczbą strzałów na mecz i niskim wynikiem jeśli chodzi o strzelone bramki. Możemy więc stwierdzić, że wartości minusowe będą osiągać drużyny grające agresywnie, dominujące boisko i zdubywające dużo bramek, natomiast po przeciwnej stronie znajdują się składy prowadzące grę defensywną, z mniejszą kontrolą nad piłką.
+Drużyny charakteryzujące się największymi ujemnymi wynikami `Dim1` mają wysokie oceny jakości gry (średnia to 6,65), duży odsetek celnych podań (prawie 10% więcej od średniej), wysoki czas posiadania piłki, liczbą strzałów na mecz trochę powyżej średniej i prawie dwukrotnością liczby bramek na sezon w porównaniu do średniej. Największe dodatnie wartości `Dim1` przypadają zespołom, które odznaczają się wysoką liczbą wygranych pojedunków powietrznych, odsetkiem celnych podań poniżej średniej, przecietną liczbą strzałów na mecz i niskim wynikiem jeśli chodzi o strzelone bramki. Możemy więc stwierdzić, że wartości minusowe będą osiągać drużyny grające agresywnie, dominujące boisko i zdobywające dużo bramek, natomiast po przeciwnej stronie znajdują się składy prowadzące grę defensywną, z mniejszą kontrolą nad piłką.
 
 Outlinery dla drugiego wymiaru:
 
@@ -895,10 +894,75 @@ Na wykresie możemy zaobserwować:
 
 ### Wartości odstające
 
-67
+Ponownie zwróćmy uwagę na wyłonione outlinery. Spróbujmy zobaczyć jakie zmienne wpłynęły na takie wysokie wartości `Dim1`, `Dim2` i `Dim3`.
 
-## Porównanie metod
+Moim progiem za pomocą, którego będę oddzielać outlinery jest ponownie 2.
 
-Opis
+```{r 31}
+dim1 <- mds_niemetr_1k$points[, 1]
+dim2 <- mds_niemetr_2k$points[, 2]
+dim3 <- mds_niemetr_3k$points[, 3]
+
+wsp_po_skalowaniu <- data.frame(
+  Dim1 = dim1,
+  Dim2 = dim2,
+  Dim3 = dim3,
+  row.names = rownames(data_bez_kolumny_druzyn)
+)
+
+id1 <- abs(dim1) > prog_z
+outliery_niemetr_dim1 <- cbind(data_bez_kolumny_druzyn[id1, , drop = FALSE], wsp_po_skalowaniu[id1, , drop = FALSE])
+outliery_niemetr_dim1 <- outliery_niemetr_dim1[order(abs(outliery_niemetr_dim1$Dim1), decreasing = TRUE), , drop = FALSE]
+
+id2 <- abs(dim2) > prog_z
+outliery_niemetr_dim2 <- cbind(data_bez_kolumny_druzyn[id2, , drop = FALSE], wsp_po_skalowaniu[id2, , drop = FALSE])
+outliery_niemetr_dim2 <- outliery_niemetr_dim2[order(abs(outliery_niemetr_dim2$Dim2), decreasing = TRUE), , drop = FALSE]
+
+id3 <- abs(dim3) > prog_z
+outliery_niemetr_dim3 <- cbind(data_bez_kolumny_druzyn[id3, , drop = FALSE], wsp_po_skalowaniu[id3, , drop = FALSE])
+outliery_niemetr_dim3 <- outliery_niemetr_dim3[order(abs(outliery_niemetr_dim3$Dim3), decreasing = TRUE), , drop = FALSE]
+```
+
+Dla pierwszego wymiaru:
+
+```{r 32}
+head(outliery_niemetr_dim1)
+```
+
+Patrząc na zmiennie takie jak: `Bramki`, `Strzaly_na_mecz`, `Posiadanie piłki`, `Celna_podania`, `Wygrane_pojedynki_powietrzne` możemy stwierdzić, że drużyny osiągajace wartości skrajne dzielą się na te o ofensywnym charakterze gry (lewa strona skali) i te, które preferują bardziej zachowawczy styl rozgrywki. Pokrywa się to z analizą wartości odstających dla skalowania klasycznego.
+
+Dla drugiego wymiaru:
+
+```{r 33}
+head(outliery_niemetr_dim2)
+```
+
+Jeśli chodzi o drugi wymiar, tutaj, tak jak i w skalowaniu klasycznym, widać nacisk na zmienne mówiące o karach za nieczystą grę (tj. `Zolte_kartki` i `Czerwone_kartki`). Dostrzegamy też różnicę w wartościach wygranych pojedynków główkowych, dla oulinerów dodatnich i ujemnych.
+
+Dla trzeciego wymiaru:
+
+```{r 34}
+head(outliery_niemetr_dim3)
+```
+Skalowanie w trzecim wymiarze zdaje się kłaść nacisk na ilość czerwonych kartek otrzymanych przez zawodników danych drużyn. Mały wynik tej zmiennej sprzyja mniejszym wartością `Dim3`. Wnioskowanie to pokrywa się z analizą outlinerów dla wymiaru trzeciego w skalowaniu klasycznym.
 
 # 5. Podsumowanie
+
+W projekcie wykorzystano dwie metody redukcji wielowymiarowości danych: PCA i MDS i otrzymano następujące wnioski.
+
+## PCA a MDS
+
+W wyniku zastosowania PCA wyłoniono dwie główne składowe:
+
+* PC1 - dzieli obiekty na dryżyny o ofensywnym stylu gry, z dużą kontrolą nad przebiegiem rozgrywki (ujemna korelacja) a zespoły priorytetyzujące walkę defensywną z naciskiem na grę w powietrzu;
+* PC2 - tutaj nacisk rozstał położony na agresywność graczy i zmienne opisujące kary dyscyplinarne
+
+Analiza została również dodatkowo rozszerzona o trzecią składową (dla której lambda = 0,83 co jest bliskie 1), w wyniku czego ilość żółtych i czerwonych kartek przestała być traktowana jako współny wymiar nieczystej gry. W PC3 na pierwszy plan wyszły zmianne `Czerwone_kartki` oraz `Wygrane_pojedynki_powietrzne`. Mają one wysokie ujemne wartości dla PC3 i pozwalają wyróżnić drużyny grające bardzo fizycznie w powietrzu oraz łapiące dużą liczbę czerwonych kartek oraz te unikające pojedynków główkowych i wykluczeń, stawiające na bezpieczne podania po ziemi.
+
+Stosując metodę MDS wykonano rzutowanie danych na trzy wymiary. Użyto klasycznego skalowania wielowymiarowego oraz niemetrycznego i kierując się wynikiem współczynnik STRESS można stwierdzić, że najlepszym wyborem dla tej metody będzie wykorzystanie skalowania niemetrycznego dla k = 3 (`STRESS = 7,44%`). Biorąc pod uwagę wnioski z PCA i MDS, które nie do końca się pokrywają, ostatecznie wybór liczby wymiarów będzie zależeć od celu dalszej analizy. Wariant dwuwymiarowy lepiej służy przejrzystej wizualizacji i syntetycznemu przedstawieniu głównych zależności, natomiast wariant trójwymiarowy warto wybrać wówczas, gdy priorytetem jest dokładniejsze odtworzenie relacji między obiektami oraz uchwycenie drobniejszych różnic w dalszych etapach analizy. Warto również zaznaczyć, że dla oby metod zostałą zachowana spójna interpretacja merytoryczna wymiarów (wymiar 1 - wysoka jakość techiniczna gry kontra walka w defensywie; wymiar 2 - nacisk na kary dyscyplinarne; wymiar 3 - duże znaczenie czerwonych kartek).
+
+## Wady i zalety obu metod
+
+Analiza głównych składowych opiera się na liniowych kombinacjach zmiennych a ładunki czynnikowe wprost pokazują, które zmienne budują daną oś i z jakim znakiem. Plusem jest tu także ortogonalność składowych, co porządkuje przestrzeń i pozwala rozdzielać niezależne kierunki zmienności. Jest to deterministyczny i szybki algorytm, któremu towarzyszą jasne kryteria wybory liczby składowych. Jeśli chodzi o ograniczenia PCA to jest to: złożenie liniowości, wrażliwość na wartości odstające i skalę, wymóg pracy na cechach ilościowych.
+
+Skalowanie wielowymiarowe skupia się na odtworzeniu podobieństwa między parami obiektów, co bywa naturalniejsze przy badaniu profili czy mapowaniu podobieństw. Daje nam również swobodę wybory miary odległości, a skalowanie metody niemetryczne lepiej radzą sobie z nieliniowością, skośnością czy niejednorodnością skal niż sztywne odwzorowanie liniowe. W interpretacji poziomu znikształcenia relacji odległościowych pomagają nam również współczynniki m.in. STRESS. Co do wad MDS: trudniejsza bezpośrednia interpretacja osi, wzrost wskaźnika STRESS wraz z liczbą obiektów i malejącym k, ryzyko minimów lokalnych i wrażliwość na inicjalizację.
