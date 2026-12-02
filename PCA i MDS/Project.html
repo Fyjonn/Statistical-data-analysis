@@ -13,7 +13,7 @@
 
 <meta name="date" content="2026-11-22" />
 
-<title>Project</title>
+<title>Projekt 2 - wielowymiarowa analiza danych</title>
 
 <script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
 // be compatible with the behavior of Pandoc < 2.8).
@@ -3361,7 +3361,8 @@ border-radius: 0px;
 
 
 
-<h1 class="title toc-ignore">Project</h1>
+<h1 class="title toc-ignore">Projekt 2 - wielowymiarowa analiza
+danych</h1>
 <h4 class="author">Wiktoria Kowalska, Emilia Lehmann</h4>
 <h4 class="date">2026-11-22</h4>
 
@@ -3380,6 +3381,12 @@ library(plotly)
 library(MASS)
 library(gt)
 library(gtExtras)</code></pre>
+<div id="cel-projektu" class="section level1">
+<h1>0. Cel projektu</h1>
+<p>Celem projektu jest redukcja wymiarowości danych i analiza ich
+struktury, wykorzystując w tym celu metodę głównych składowych i
+skalowanie wielowymiarowe.</p>
+</div>
 <div id="opis-danych-i-przygotowanie-ramki-danych." class="section level1">
 <h1>1. Opis danych i przygotowanie ramki danych.</h1>
 <p>Wybrane dane pochodzą ze zbioru “Football Teams” (z platformy Kaggle)
@@ -3518,20 +3525,20 @@ tabela_prez &lt;- dane2 %&gt;%
 
 
 tabela_prez</code></pre>
-<div id="evixxqhgdx" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#evixxqhgdx table {
+<div id="elvrhwsrja" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#elvrhwsrja table {
 font-family: Courier, system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 -webkit-font-smoothing: antialiased;
 -moz-osx-font-smoothing: grayscale;
 }
-#evixxqhgdx thead, #evixxqhgdx tbody, #evixxqhgdx tfoot, #evixxqhgdx tr, #evixxqhgdx td, #evixxqhgdx th {
+#elvrhwsrja thead, #elvrhwsrja tbody, #elvrhwsrja tfoot, #elvrhwsrja tr, #elvrhwsrja td, #elvrhwsrja th {
 border-style: none;
 }
-#evixxqhgdx p {
+#elvrhwsrja p {
 margin: 0;
 padding: 0;
 }
-#evixxqhgdx .gt_table {
+#elvrhwsrja .gt_table {
 display: table;
 border-collapse: collapse;
 line-height: normal;
@@ -3556,11 +3563,11 @@ border-left-style: none;
 border-left-width: 2px;
 border-left-color: #D3D3D3;
 }
-#evixxqhgdx .gt_caption {
+#elvrhwsrja .gt_caption {
 padding-top: 4px;
 padding-bottom: 4px;
 }
-#evixxqhgdx .gt_title {
+#elvrhwsrja .gt_title {
 color: #333333;
 font-size: 15px;
 font-weight: initial;
@@ -3571,7 +3578,7 @@ padding-right: 5px;
 border-bottom-color: #FFFFFF;
 border-bottom-width: 0;
 }
-#evixxqhgdx .gt_subtitle {
+#elvrhwsrja .gt_subtitle {
 color: #333333;
 font-size: 12px;
 font-weight: initial;
@@ -3582,7 +3589,7 @@ padding-right: 5px;
 border-top-color: #FFFFFF;
 border-top-width: 0;
 }
-#evixxqhgdx .gt_heading {
+#elvrhwsrja .gt_heading {
 background-color: #FFFFFF;
 text-align: left;
 border-bottom-color: #FFFFFF;
@@ -3593,12 +3600,12 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#evixxqhgdx .gt_bottom_border {
+#elvrhwsrja .gt_bottom_border {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #FFFFFF;
 }
-#evixxqhgdx .gt_col_headings {
+#elvrhwsrja .gt_col_headings {
 border-top-style: none;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -3612,7 +3619,7 @@ border-right-style: none;
 border-right-width: 1px;
 border-right-color: #D3D3D3;
 }
-#evixxqhgdx .gt_col_heading {
+#elvrhwsrja .gt_col_heading {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 85%;
@@ -3631,7 +3638,7 @@ padding-left: 5px;
 padding-right: 5px;
 overflow-x: hidden;
 }
-#evixxqhgdx .gt_column_spanner_outer {
+#elvrhwsrja .gt_column_spanner_outer {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 85%;
@@ -3642,13 +3649,13 @@ padding-bottom: 0;
 padding-left: 4px;
 padding-right: 4px;
 }
-#evixxqhgdx .gt_column_spanner_outer:first-child {
+#elvrhwsrja .gt_column_spanner_outer:first-child {
 padding-left: 0;
 }
-#evixxqhgdx .gt_column_spanner_outer:last-child {
+#elvrhwsrja .gt_column_spanner_outer:last-child {
 padding-right: 0;
 }
-#evixxqhgdx .gt_column_spanner {
+#elvrhwsrja .gt_column_spanner {
 border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #6A1B9A;
@@ -3659,10 +3666,10 @@ overflow-x: hidden;
 display: inline-block;
 width: 100%;
 }
-#evixxqhgdx .gt_spanner_row {
+#elvrhwsrja .gt_spanner_row {
 border-bottom-style: hidden;
 }
-#evixxqhgdx .gt_group_heading {
+#elvrhwsrja .gt_group_heading {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -3687,7 +3694,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 text-align: left;
 }
-#evixxqhgdx .gt_empty_group_heading {
+#elvrhwsrja .gt_empty_group_heading {
 padding: 0.5px;
 color: #333333;
 background-color: #FFFFFF;
@@ -3701,13 +3708,13 @@ border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 vertical-align: middle;
 }
-#evixxqhgdx .gt_from_md > :first-child {
+#elvrhwsrja .gt_from_md > :first-child {
 margin-top: 0;
 }
-#evixxqhgdx .gt_from_md > :last-child {
+#elvrhwsrja .gt_from_md > :last-child {
 margin-bottom: 0;
 }
-#evixxqhgdx .gt_row {
+#elvrhwsrja .gt_row {
 padding-top: 4px;
 padding-bottom: 4px;
 padding-left: 5px;
@@ -3725,7 +3732,7 @@ border-right-color: #D3D3D3;
 vertical-align: middle;
 overflow-x: hidden;
 }
-#evixxqhgdx .gt_stub {
+#elvrhwsrja .gt_stub {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -3737,7 +3744,7 @@ border-right-color: #D3D3D3;
 padding-left: 5px;
 padding-right: 5px;
 }
-#evixxqhgdx .gt_stub_row_group {
+#elvrhwsrja .gt_stub_row_group {
 color: #333333;
 background-color: #FFFFFF;
 font-size: 100%;
@@ -3750,13 +3757,13 @@ padding-left: 5px;
 padding-right: 5px;
 vertical-align: top;
 }
-#evixxqhgdx .gt_row_group_first td {
+#elvrhwsrja .gt_row_group_first td {
 border-top-width: 2px;
 }
-#evixxqhgdx .gt_row_group_first th {
+#elvrhwsrja .gt_row_group_first th {
 border-top-width: 2px;
 }
-#evixxqhgdx .gt_summary_row {
+#elvrhwsrja .gt_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -3765,14 +3772,14 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#evixxqhgdx .gt_first_summary_row {
+#elvrhwsrja .gt_first_summary_row {
 border-top-style: solid;
 border-top-color: #D3D3D3;
 }
-#evixxqhgdx .gt_first_summary_row.thick {
+#elvrhwsrja .gt_first_summary_row.thick {
 border-top-width: 2px;
 }
-#evixxqhgdx .gt_last_summary_row {
+#elvrhwsrja .gt_last_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -3781,7 +3788,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#evixxqhgdx .gt_grand_summary_row {
+#elvrhwsrja .gt_grand_summary_row {
 color: #333333;
 background-color: #FFFFFF;
 text-transform: inherit;
@@ -3790,7 +3797,7 @@ padding-bottom: 8px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#evixxqhgdx .gt_first_grand_summary_row {
+#elvrhwsrja .gt_first_grand_summary_row {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -3799,7 +3806,7 @@ border-top-style: double;
 border-top-width: 6px;
 border-top-color: #D3D3D3;
 }
-#evixxqhgdx .gt_last_grand_summary_row_top {
+#elvrhwsrja .gt_last_grand_summary_row_top {
 padding-top: 8px;
 padding-bottom: 8px;
 padding-left: 5px;
@@ -3808,10 +3815,10 @@ border-bottom-style: double;
 border-bottom-width: 6px;
 border-bottom-color: #D3D3D3;
 }
-#evixxqhgdx .gt_striped {
+#elvrhwsrja .gt_striped {
 background-color: #F3E5F5;
 }
-#evixxqhgdx .gt_table_body {
+#elvrhwsrja .gt_table_body {
 border-top-style: solid;
 border-top-width: 2px;
 border-top-color: #D3D3D3;
@@ -3819,7 +3826,7 @@ border-bottom-style: solid;
 border-bottom-width: 2px;
 border-bottom-color: #D3D3D3;
 }
-#evixxqhgdx .gt_footnotes {
+#elvrhwsrja .gt_footnotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -3832,7 +3839,7 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#evixxqhgdx .gt_footnote {
+#elvrhwsrja .gt_footnote {
 margin: 0px;
 font-size: 90%;
 padding-top: 4px;
@@ -3840,7 +3847,7 @@ padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#evixxqhgdx .gt_sourcenotes {
+#elvrhwsrja .gt_sourcenotes {
 color: #333333;
 background-color: #FFFFFF;
 border-bottom-style: none;
@@ -3853,67 +3860,67 @@ border-right-style: none;
 border-right-width: 2px;
 border-right-color: #D3D3D3;
 }
-#evixxqhgdx .gt_sourcenote {
+#elvrhwsrja .gt_sourcenote {
 font-size: 90%;
 padding-top: 4px;
 padding-bottom: 4px;
 padding-left: 5px;
 padding-right: 5px;
 }
-#evixxqhgdx .gt_left {
+#elvrhwsrja .gt_left {
 text-align: left;
 }
-#evixxqhgdx .gt_center {
+#elvrhwsrja .gt_center {
 text-align: center;
 }
-#evixxqhgdx .gt_right {
+#elvrhwsrja .gt_right {
 text-align: right;
 font-variant-numeric: tabular-nums;
 }
-#evixxqhgdx .gt_font_normal {
+#elvrhwsrja .gt_font_normal {
 font-weight: normal;
 }
-#evixxqhgdx .gt_font_bold {
+#elvrhwsrja .gt_font_bold {
 font-weight: bold;
 }
-#evixxqhgdx .gt_font_italic {
+#elvrhwsrja .gt_font_italic {
 font-style: italic;
 }
-#evixxqhgdx .gt_super {
+#elvrhwsrja .gt_super {
 font-size: 65%;
 }
-#evixxqhgdx .gt_footnote_marks {
+#elvrhwsrja .gt_footnote_marks {
 font-size: 75%;
 vertical-align: 0.4em;
 position: initial;
 }
-#evixxqhgdx .gt_asterisk {
+#elvrhwsrja .gt_asterisk {
 font-size: 100%;
 vertical-align: 0;
 }
-#evixxqhgdx .gt_indent_1 {
+#elvrhwsrja .gt_indent_1 {
 text-indent: 5px;
 }
-#evixxqhgdx .gt_indent_2 {
+#elvrhwsrja .gt_indent_2 {
 text-indent: 10px;
 }
-#evixxqhgdx .gt_indent_3 {
+#elvrhwsrja .gt_indent_3 {
 text-indent: 15px;
 }
-#evixxqhgdx .gt_indent_4 {
+#elvrhwsrja .gt_indent_4 {
 text-indent: 20px;
 }
-#evixxqhgdx .gt_indent_5 {
+#elvrhwsrja .gt_indent_5 {
 text-indent: 25px;
 }
-#evixxqhgdx .katex-display {
+#elvrhwsrja .katex-display {
 display: inline-flex !important;
 margin-bottom: 0.75em !important;
 }
-#evixxqhgdx div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#elvrhwsrja div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
 height: 0px !important;
 }
-#evixxqhgdx tbody tr:last-child {
+#elvrhwsrja tbody tr:last-child {
 border-bottom: 2px solid #ffffff00;
 }
 </style>
@@ -5006,7 +5013,7 @@ plot_ly(
     )
   )</code></pre>
 <div class="plotly html-widget html-fill-item" id="htmlwidget-9eceb20dc2a931752ae4" style="width:672px;height:480px;"></div>
-<script type="application/json" data-for="htmlwidget-9eceb20dc2a931752ae4">{"x":{"visdat":{"5ca44157e2d":["function () ","plotlyVisDat"]},"cur_data":"5ca44157e2d","attrs":{"5ca44157e2d":{"x":{},"y":{},"z":{},"mode":"markers+text","textposition":"top center","textfont":{"size":10},"marker":{"size":5,"opacity":0.84999999999999998},"color":{},"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"scatter3d"}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"title":"Skalowanie klasyczne dla k = 3 | STRESS: 13.88%","scene":{"xaxis":{"title":"Wymiar 1"},"yaxis":{"title":"Wymiar 2"},"zaxis":{"title":"Wymiar 3"}},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":[-4.9252927742135082,-3.5035501056238596,-1.0962091826279847,-2.2922226960983298,-1.9993741214514795,-0.85650020293981932,-1.2466343469074208,-0.77997880928245034,-0.24607252792852263,0.84966792625651644,0.63654138954375683,0.59812787292379943,2.2222623403907678,2.2339271508292935,2.8002033500571644,1.9840933887614625,1.7567530927021782,2.61936186722534],"y":[0.84413924960847742,1.3480794585658851,1.0901269128836346,1.8408398203193761,1.0014372202380528,0.54118097613130689,0.66841349083123025,0.74107277439004038,-0.050442338630037935,1.4082980580108175,1.5042670559461242,0.3426430460140561,1.7636876225227649,0.36998474985813318,2.3401690284044068,0.76058633284809885,1.3306198920533834,0.28565952445601833],"z":[1.0770651434332066,-0.40425694371618204,1.0644183404593048,0.48271809041391056,-1.347996092893166,0.5066975301498905,-0.046598645428365268,0.035942963897000121,0.13137871411744251,0.20528147169141023,-0.48929714732180302,-0.47272492209409794,0.078366312767071761,0.092165071081386205,0.15925099497634204,-0.023143360172013717,-0.60782282705084489,-1.5122753511807165],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(102,194,165,1)","size":10},"marker":{"color":"rgba(102,194,165,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(102,194,165,1)"}},"type":"scatter3d","name":"Bundesliga","error_y":{"color":"rgba(102,194,165,1)"},"error_x":{"color":"rgba(102,194,165,1)"},"line":{"color":"rgba(102,194,165,1)"},"frame":null},{"x":[-4.6910079603694932,-3.4503522653163148,-1.3462801578203063,-1.4201614078789948,-1.0356092733226923,-0.18333695105999659,0.08224329450044375,0.93580183075992351,0.90987930021032581,1.0733441769980485,1.2635310476178394,3.6466716744376781,2.4928958061505435,3.5172653156067826,0.43048222421064064,4.5862391485513303,1.9867591120721921,3.2587790233751535,4.0608232292493156,2.6866729981606463],"y":[-0.47310537115503642,0.32547350957798032,-0.3887598487406303,-0.10586432893065881,-0.94751893236446727,0.28464766494185167,-2.1952668908055264,-0.79493393548894731,-2.0632523533806402,0.40454804006916467,-0.23288744346023479,0.855018315940968,1.4054805477535053,-1.2104423066204104,0.027501005919288658,-1.8249185415775377,-1.5791902497694201,-1.3763045746749543,0.47108246469567622,-0.97678635563089999],"z":[-0.61042059520820402,-0.62095297514349368,-0.57699128158459023,-0.4908621492038297,-0.51062973892119745,-0.19691087917403172,0.98590613976731589,0.18871038296526096,0.10446793588264393,-1.0050925492023528,-0.09253766685671927,2.5172655978769773,1.4823564786041101,2.0012898161697459,-2.0116219615383062,2.1116935886320189,-2.0357678358403741,0.99832004529765539,0.091211834807780209,-0.25244267382840951],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(252,141,98,1)","size":10},"marker":{"color":"rgba(252,141,98,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(252,141,98,1)"}},"type":"scatter3d","name":"LaLiga","error_y":{"color":"rgba(252,141,98,1)"},"error_x":{"color":"rgba(252,141,98,1)"},"line":{"color":"rgba(252,141,98,1)"},"frame":null},{"x":[-4.382244948883578,-1.6215697138155181,-2.8238599997582816,-1.4169681087680659,-1.2502374537925798,0.72021594230322417,0.16231481028700223,0.22320411689664627,0.34896866756271261,0.47568707568004204,-0.96375202666374837,1.3420494481744467,0.8547974707393371,1.0789210623444376,0.74296422309589549,0.31959053980854807,0.75185174154125045,0.68816844881497719,1.3457279735093435,2.1722848701288351],"y":[-2.2356838058081481,0.5131470750725492,-1.7734377264637371,-1.3661083299118131,-1.0551051882435665,-0.56139147198673345,-1.6419797633903528,0.45827331831950169,-3.0387505173002491,-0.59289806797154831,-1.09551094197493,0.28494152204086121,1.0196289694588982,-1.927333635033011,0.2149622762533738,-0.61578266603126064,-0.029021613933220117,0.26626352270491022,-0.14449323796058106,-1.0852781229573079],"z":[0.39717335703165269,0.15174778375849593,2.3438362245151487,1.4946753640890207,0.49513259355299233,0.10576912359278495,1.0642860687409106,0.57948198048639565,0.73478235307784634,1.5383597305054006,-1.5412833984618586,0.56771638899167909,0.34964519294587887,0.028802672202668723,-0.48858972065663164,-0.55102746629918231,-0.77307632688741201,-1.5388614306042765,-0.48167913835646681,-1.2273212940984382],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(141,160,203,1)","size":10},"marker":{"color":"rgba(141,160,203,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(141,160,203,1)"}},"type":"scatter3d","name":"Ligue 1","error_y":{"color":"rgba(141,160,203,1)"},"error_x":{"color":"rgba(141,160,203,1)"},"line":{"color":"rgba(141,160,203,1)"},"frame":null},{"x":[-5.0488104982834496,-2.6088411565760929,-0.53254200281595654,-2.9093850269586046,-3.5990006790329288,-1.3104974410333903,-1.671811842085831,-1.7843571098990454,0.10382343159924612,0.28360282443799034,-1.3463847551087875,-0.27534613556378562,-0.39994267733460748,2.5772416523184889,0.74901514617877951,-0.068806241783763281,1.6389886572929724,1.9230942966148143,3.0636609436798907,3.3079190717382829],"y":[0.92514607129198345,0.74257120729667425,0.84739566147620005,0.7416894545214221,1.9592153461268043,1.1722932042111969,1.3997370100475264,0.96107985238574367,1.7694522827597383,1.1121414099546132,-0.015964713755493212,1.3290944888443263,0.08742530905194329,3.1845226752270657,0.39563159353927346,0.60618816761999617,0.87265561855041451,1.5128750657850314,1.2134736620135849,0.3593905576023782],"z":[0.24718591701671735,-0.10100176268991631,1.7361788762121242,0.15090611148965641,-0.33918361758525273,0.28930737388378147,-0.14447603347888371,-0.23509956607082191,1.4592147236057489,-0.070772792821876943,-0.24493890833501877,-1.0265555359356386,0.15214696874712635,0.78036585681047377,-0.36566597143447516,-0.64170251881279905,0.16265986474775943,-0.12136110044006956,0.41107296245692904,-0.56977878122382408],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(231,138,195,1)","size":10},"marker":{"color":"rgba(231,138,195,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(231,138,195,1)"}},"type":"scatter3d","name":"Premier League","error_y":{"color":"rgba(231,138,195,1)"},"error_x":{"color":"rgba(231,138,195,1)"},"line":{"color":"rgba(231,138,195,1)"},"frame":null},{"x":[-3.4966579162946685,-2.9940453323411091,-2.0463101691991201,-3.7976579717790182,-3.2664548303233518,-1.8062231618855451,-2.5664927174616827,0.86381838235270392,-0.76322334389462609,0.38437376877463875,1.6772333393608396,1.0911025017676208,-0.073311125423969073,0.40947305977873966,1.3338412372212385,1.2107428618055418,0.73515885368481437,1.3245460496389514,1.438775890165553,1.9218322497133433],"y":[-1.6707489978336951,0.40163884701313474,-0.64065727457504229,-0.55440002957063028,0.22275315470870258,-0.98804236499835218,-1.3315171009846873,-0.16115910053930693,-2.0691309107065279,-0.28573323336019618,0.39976131521855335,0.15010975963339881,-0.74240315364606679,0.22969617777318554,-0.5987257319978182,-1.5393729662466573,-1.9067723027102097,-0.33358922391175039,-1.4612004706217379,-1.626245202829177],"z":[0.55166902419870978,1.5257802097608462,0.90719952849445917,0.10025904451991445,-0.2866704476847769,-0.40732070827699141,-0.91316975038353254,0.13100885772982268,0.21287565043446738,0.073673296527366317,0.18533314057753189,-0.11804801345611401,-0.15782911636597818,-1.5293895911483506,-1.4215197244135633,-0.63535125148723159,-0.57036464419811916,-1.2771007943109052,-1.4325977369464666,-0.72266995447119919],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(166,216,84,1)","size":10},"marker":{"color":"rgba(166,216,84,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(166,216,84,1)"}},"type":"scatter3d","name":"Serie A","error_y":{"color":"rgba(166,216,84,1)"},"error_x":{"color":"rgba(166,216,84,1)"},"line":{"color":"rgba(166,216,84,1)"},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<script type="application/json" data-for="htmlwidget-9eceb20dc2a931752ae4">{"x":{"visdat":{"14a431094e80":["function () ","plotlyVisDat"]},"cur_data":"14a431094e80","attrs":{"14a431094e80":{"x":{},"y":{},"z":{},"mode":"markers+text","textposition":"top center","textfont":{"size":10},"marker":{"size":5,"opacity":0.84999999999999998},"color":{},"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"scatter3d"}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"title":"Skalowanie klasyczne dla k = 3 | STRESS: 13.88%","scene":{"xaxis":{"title":"Wymiar 1"},"yaxis":{"title":"Wymiar 2"},"zaxis":{"title":"Wymiar 3"}},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":[-4.9252927742135082,-3.5035501056238596,-1.0962091826279847,-2.2922226960983298,-1.9993741214514795,-0.85650020293981932,-1.2466343469074208,-0.77997880928245034,-0.24607252792852263,0.84966792625651644,0.63654138954375683,0.59812787292379943,2.2222623403907678,2.2339271508292935,2.8002033500571644,1.9840933887614625,1.7567530927021782,2.61936186722534],"y":[0.84413924960847742,1.3480794585658851,1.0901269128836346,1.8408398203193761,1.0014372202380528,0.54118097613130689,0.66841349083123025,0.74107277439004038,-0.050442338630037935,1.4082980580108175,1.5042670559461242,0.3426430460140561,1.7636876225227649,0.36998474985813318,2.3401690284044068,0.76058633284809885,1.3306198920533834,0.28565952445601833],"z":[1.0770651434332066,-0.40425694371618204,1.0644183404593048,0.48271809041391056,-1.347996092893166,0.5066975301498905,-0.046598645428365268,0.035942963897000121,0.13137871411744251,0.20528147169141023,-0.48929714732180302,-0.47272492209409794,0.078366312767071761,0.092165071081386205,0.15925099497634204,-0.023143360172013717,-0.60782282705084489,-1.5122753511807165],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(102,194,165,1)","size":10},"marker":{"color":"rgba(102,194,165,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(102,194,165,1)"}},"type":"scatter3d","name":"Bundesliga","error_y":{"color":"rgba(102,194,165,1)"},"error_x":{"color":"rgba(102,194,165,1)"},"line":{"color":"rgba(102,194,165,1)"},"frame":null},{"x":[-4.6910079603694932,-3.4503522653163148,-1.3462801578203063,-1.4201614078789948,-1.0356092733226923,-0.18333695105999659,0.08224329450044375,0.93580183075992351,0.90987930021032581,1.0733441769980485,1.2635310476178394,3.6466716744376781,2.4928958061505435,3.5172653156067826,0.43048222421064064,4.5862391485513303,1.9867591120721921,3.2587790233751535,4.0608232292493156,2.6866729981606463],"y":[-0.47310537115503642,0.32547350957798032,-0.3887598487406303,-0.10586432893065881,-0.94751893236446727,0.28464766494185167,-2.1952668908055264,-0.79493393548894731,-2.0632523533806402,0.40454804006916467,-0.23288744346023479,0.855018315940968,1.4054805477535053,-1.2104423066204104,0.027501005919288658,-1.8249185415775377,-1.5791902497694201,-1.3763045746749543,0.47108246469567622,-0.97678635563089999],"z":[-0.61042059520820402,-0.62095297514349368,-0.57699128158459023,-0.4908621492038297,-0.51062973892119745,-0.19691087917403172,0.98590613976731589,0.18871038296526096,0.10446793588264393,-1.0050925492023528,-0.09253766685671927,2.5172655978769773,1.4823564786041101,2.0012898161697459,-2.0116219615383062,2.1116935886320189,-2.0357678358403741,0.99832004529765539,0.091211834807780209,-0.25244267382840951],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(252,141,98,1)","size":10},"marker":{"color":"rgba(252,141,98,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(252,141,98,1)"}},"type":"scatter3d","name":"LaLiga","error_y":{"color":"rgba(252,141,98,1)"},"error_x":{"color":"rgba(252,141,98,1)"},"line":{"color":"rgba(252,141,98,1)"},"frame":null},{"x":[-4.382244948883578,-1.6215697138155181,-2.8238599997582816,-1.4169681087680659,-1.2502374537925798,0.72021594230322417,0.16231481028700223,0.22320411689664627,0.34896866756271261,0.47568707568004204,-0.96375202666374837,1.3420494481744467,0.8547974707393371,1.0789210623444376,0.74296422309589549,0.31959053980854807,0.75185174154125045,0.68816844881497719,1.3457279735093435,2.1722848701288351],"y":[-2.2356838058081481,0.5131470750725492,-1.7734377264637371,-1.3661083299118131,-1.0551051882435665,-0.56139147198673345,-1.6419797633903528,0.45827331831950169,-3.0387505173002491,-0.59289806797154831,-1.09551094197493,0.28494152204086121,1.0196289694588982,-1.927333635033011,0.2149622762533738,-0.61578266603126064,-0.029021613933220117,0.26626352270491022,-0.14449323796058106,-1.0852781229573079],"z":[0.39717335703165269,0.15174778375849593,2.3438362245151487,1.4946753640890207,0.49513259355299233,0.10576912359278495,1.0642860687409106,0.57948198048639565,0.73478235307784634,1.5383597305054006,-1.5412833984618586,0.56771638899167909,0.34964519294587887,0.028802672202668723,-0.48858972065663164,-0.55102746629918231,-0.77307632688741201,-1.5388614306042765,-0.48167913835646681,-1.2273212940984382],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(141,160,203,1)","size":10},"marker":{"color":"rgba(141,160,203,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(141,160,203,1)"}},"type":"scatter3d","name":"Ligue 1","error_y":{"color":"rgba(141,160,203,1)"},"error_x":{"color":"rgba(141,160,203,1)"},"line":{"color":"rgba(141,160,203,1)"},"frame":null},{"x":[-5.0488104982834496,-2.6088411565760929,-0.53254200281595654,-2.9093850269586046,-3.5990006790329288,-1.3104974410333903,-1.671811842085831,-1.7843571098990454,0.10382343159924612,0.28360282443799034,-1.3463847551087875,-0.27534613556378562,-0.39994267733460748,2.5772416523184889,0.74901514617877951,-0.068806241783763281,1.6389886572929724,1.9230942966148143,3.0636609436798907,3.3079190717382829],"y":[0.92514607129198345,0.74257120729667425,0.84739566147620005,0.7416894545214221,1.9592153461268043,1.1722932042111969,1.3997370100475264,0.96107985238574367,1.7694522827597383,1.1121414099546132,-0.015964713755493212,1.3290944888443263,0.08742530905194329,3.1845226752270657,0.39563159353927346,0.60618816761999617,0.87265561855041451,1.5128750657850314,1.2134736620135849,0.3593905576023782],"z":[0.24718591701671735,-0.10100176268991631,1.7361788762121242,0.15090611148965641,-0.33918361758525273,0.28930737388378147,-0.14447603347888371,-0.23509956607082191,1.4592147236057489,-0.070772792821876943,-0.24493890833501877,-1.0265555359356386,0.15214696874712635,0.78036585681047377,-0.36566597143447516,-0.64170251881279905,0.16265986474775943,-0.12136110044006956,0.41107296245692904,-0.56977878122382408],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(231,138,195,1)","size":10},"marker":{"color":"rgba(231,138,195,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(231,138,195,1)"}},"type":"scatter3d","name":"Premier League","error_y":{"color":"rgba(231,138,195,1)"},"error_x":{"color":"rgba(231,138,195,1)"},"line":{"color":"rgba(231,138,195,1)"},"frame":null},{"x":[-3.4966579162946685,-2.9940453323411091,-2.0463101691991201,-3.7976579717790182,-3.2664548303233518,-1.8062231618855451,-2.5664927174616827,0.86381838235270392,-0.76322334389462609,0.38437376877463875,1.6772333393608396,1.0911025017676208,-0.073311125423969073,0.40947305977873966,1.3338412372212385,1.2107428618055418,0.73515885368481437,1.3245460496389514,1.438775890165553,1.9218322497133433],"y":[-1.6707489978336951,0.40163884701313474,-0.64065727457504229,-0.55440002957063028,0.22275315470870258,-0.98804236499835218,-1.3315171009846873,-0.16115910053930693,-2.0691309107065279,-0.28573323336019618,0.39976131521855335,0.15010975963339881,-0.74240315364606679,0.22969617777318554,-0.5987257319978182,-1.5393729662466573,-1.9067723027102097,-0.33358922391175039,-1.4612004706217379,-1.626245202829177],"z":[0.55166902419870978,1.5257802097608462,0.90719952849445917,0.10025904451991445,-0.2866704476847769,-0.40732070827699141,-0.91316975038353254,0.13100885772982268,0.21287565043446738,0.073673296527366317,0.18533314057753189,-0.11804801345611401,-0.15782911636597818,-1.5293895911483506,-1.4215197244135633,-0.63535125148723159,-0.57036464419811916,-1.2771007943109052,-1.4325977369464666,-0.72266995447119919],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(166,216,84,1)","size":10},"marker":{"color":"rgba(166,216,84,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(166,216,84,1)"}},"type":"scatter3d","name":"Serie A","error_y":{"color":"rgba(166,216,84,1)"},"error_x":{"color":"rgba(166,216,84,1)"},"line":{"color":"rgba(166,216,84,1)"},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
 <p>Wynik współczunnika STRESS potwierdza, że redukcja do 3 wymiarów jest
 najlepszym wyborem. Wykres nie ujawnia nowych widocznych skupisk. Punkty
 są skoncentrowane wokół środka z występującymi wartościami odstającymi.
@@ -5226,7 +5233,7 @@ plot_ly(
     )
   )</code></pre>
 <div class="plotly html-widget html-fill-item" id="htmlwidget-f30d7598595affc4f25a" style="width:672px;height:480px;"></div>
-<script type="application/json" data-for="htmlwidget-f30d7598595affc4f25a">{"x":{"visdat":{"5ca412b751eb":["function () ","plotlyVisDat"]},"cur_data":"5ca412b751eb","attrs":{"5ca412b751eb":{"x":{},"y":{},"z":{},"mode":"markers+text","textposition":"top center","textfont":{"size":10},"marker":{"size":5,"opacity":0.84999999999999998},"color":{},"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"scatter3d"}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"title":"Skalowanie niemetryczne dla k = 3 | STRESS: 7.44%","scene":{"xaxis":{"title":"Wymiar 1"},"yaxis":{"title":"Wymiar 2"},"zaxis":{"title":"Wymiar 3"}},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":[-4.9703012422466273,-3.4619105641935959,-1.0499982445255385,-2.3592284895605382,-1.969048637698829,-1.0675724541936307,-1.1382047528555781,-0.71713878945490961,-0.18699258820612324,0.8669364247970055,0.61474921529967241,0.56743862889692975,2.232232921191585,2.2259125754202231,2.7387364827639979,1.871827795064801,1.6673703946832223,2.5449124490615231],"y":[0.83266664178125416,1.2754634660827049,1.0778600469266639,2.125887366308858,1.0424788528551969,0.75142603656656159,0.5484967461264183,0.58420944899347127,-0.035620544039583958,1.2553431819055889,1.4371898809090715,0.29806870552702547,1.7430763228512069,0.38673428655865905,2.2874899773107362,0.66322553458326317,1.2004343924192673,0.28249705625268651],"z":[1.1061813228444048,-0.31062029022202814,0.8810405259977816,0.37371430652287763,-1.189838857010878,0.71500579328059688,-0.036291602922669981,-0.0057690974568150154,0.10188727185311508,0.19601733244817329,-0.44722600541352087,-0.31465128767952316,-0.018556089873444433,0.047156708068980056,0.086363843695430598,-0.056418962935113011,-0.56996333577450975,-1.3209947000388318],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(102,194,165,1)","size":10},"marker":{"color":"rgba(102,194,165,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(102,194,165,1)"}},"type":"scatter3d","name":"Bundesliga","error_y":{"color":"rgba(102,194,165,1)"},"error_x":{"color":"rgba(102,194,165,1)"},"line":{"color":"rgba(102,194,165,1)"},"frame":null},{"x":[-4.6971753271618981,-3.3572727534253457,-1.712690046450279,-1.5729522930730377,-0.98602078748906385,-0.42082354932604771,0.080629113125544813,0.88361015312553648,0.86272341122945706,1.0330635781763473,1.190431881997756,3.7589590941324458,2.5518155720736666,3.525958245176394,0.46545871376540621,4.866160461067734,1.977019104730396,3.3964123697098789,4.1685167916959429,2.6365503412221796],"y":[-0.31588239552842823,0.38346678303457388,-0.53793300213409478,-0.019202033043424438,-1.0400395598945753,0.41753188882510772,-2.1020630241586402,-0.67200300134382529,-2.3266140299425127,0.37453770715125856,-0.28579746783310528,0.90414704374743682,1.5242466873243399,-1.1359869893155137,0.024642792896429688,-2.0409631421290637,-1.6011747581587827,-1.416247749099613,0.48510705238015439,-0.91987627920239345],"z":[-0.6220641976953154,-0.53064524781761713,-2.3446558142360816,-1.1857999245247586,-0.47186392271392408,-1.0809944034565695,0.91722283218689438,0.13501644782932351,-0.19886097325234675,-0.78602860884885162,-0.051816461736890897,2.3781048763452421,1.7620054235180618,1.8431361616395483,-1.8703311740607769,2.1163659443594436,-1.97769746560127,0.76720639479405761,-0.10758352316696712,-0.19214369115541624],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(252,141,98,1)","size":10},"marker":{"color":"rgba(252,141,98,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(252,141,98,1)"}},"type":"scatter3d","name":"LaLiga","error_y":{"color":"rgba(252,141,98,1)"},"error_x":{"color":"rgba(252,141,98,1)"},"line":{"color":"rgba(252,141,98,1)"},"frame":null},{"x":[-4.4075153463988324,-1.5832140061180402,-2.8595362315734025,-1.3763232952692401,-1.2849621300909155,0.67304375655466653,0.15329000082990393,0.21474683799341934,0.38067971074416707,0.51695652774228584,-0.89048541872472675,1.2621540133148184,0.83571584698468226,1.2327726883322059,0.68517782668062743,0.30039541043365547,0.81105449571553978,0.75477713647420352,1.653518921055215,2.254964388977756],"y":[-2.1378891320802245,0.49488162008182446,-1.9133986518488473,-1.3283418346684783,-1.2480093022454326,-0.50553756088292434,-1.5301607023382324,0.39644193230287217,-2.9732779856219209,-0.61261149104802193,-1.1695529524626307,0.28650105714682994,0.87690894045572965,-2.1023167192775167,0.13924353291592917,-0.53736948176006472,-0.063878440758231889,0.27652889124633584,-0.08257343387427013,-1.0016474387594794],"z":[0.52539438425755625,0.051213993146535852,2.6826866276831214,1.3661152166143893,0.50221723942203955,0.10141394695482413,0.85505057348011437,0.5161684770862639,0.71866885812820247,1.5267080920303673,-1.2936767248690779,0.4066575939631964,0.28654744175084851,0.40220198759281883,-0.37043456889944459,-0.42002643476002033,-0.71806651695430679,-1.2810085998297354,-0.6672597300068055,-1.1456962960448991],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(141,160,203,1)","size":10},"marker":{"color":"rgba(141,160,203,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(141,160,203,1)"}},"type":"scatter3d","name":"Ligue 1","error_y":{"color":"rgba(141,160,203,1)"},"error_x":{"color":"rgba(141,160,203,1)"},"line":{"color":"rgba(141,160,203,1)"},"frame":null},{"x":[-5.0258486664531361,-2.5505994480038559,-0.53383699873693946,-2.935658059783218,-3.5915002995544998,-1.2695097252130145,-1.6679320626234713,-1.7480194476721058,0.13339765285063734,0.2694683183953529,-1.4752292447894984,-0.21485264944136018,-0.31258178211453241,2.5453951482188364,0.73164790690546089,-0.034200715279109228,1.6827727151312344,1.9089082459366327,3.1867630998608378,3.1816056899992526],"y":[0.96162599131749416,0.68897198240232704,0.94105964021108746,0.92108902354273048,1.9285202309478859,1.2035299961328221,1.3680894567431514,0.90998201105631538,1.8598223330261126,1.1411081166703121,-0.35898544504540264,1.3475341571221866,-0.0046791333770811565,3.1080128872859358,0.6071534765937463,0.67943691771601289,0.9295672016345049,1.475545253662949,1.3326171398799396,0.38647037346402457],"z":[0.097248613843134546,-0.15755201135700239,1.5058943960029494,0.24477916819379678,-0.30964813671740088,0.23977213488850846,-0.23178906357415743,-0.25997144730093968,1.3234084708645331,0.029653789991963397,-0.23339373402907929,-0.86444607039574028,1.689256546890904,0.60344795693502484,-0.52110249602714132,-0.59770445970454922,0.20355809383509657,-0.12528203291623871,0.16113241318346974,-0.60759554050184683],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(231,138,195,1)","size":10},"marker":{"color":"rgba(231,138,195,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(231,138,195,1)"}},"type":"scatter3d","name":"Premier League","error_y":{"color":"rgba(231,138,195,1)"},"error_x":{"color":"rgba(231,138,195,1)"},"line":{"color":"rgba(231,138,195,1)"},"frame":null},{"x":[-3.4715574013882922,-3.047076912956304,-2.0886072913149616,-3.9004138432351758,-3.3998385358074517,-1.857723698045052,-2.5404572175383953,0.8460939582739162,-0.82628404949873124,0.36715310597624529,1.8331443700826149,1.0156493974868686,-0.065738218837578744,0.48247713359469041,1.3291214822230577,1.1898264671393468,0.70772873947479364,1.2894416070654167,1.4481631092064047,2.0214017882604995],"y":[-1.5590257743801066,0.42886223219217839,-0.56905645000869076,-0.5904605786171262,0.05675110385977053,-1.0254849426686345,-1.2698074827937278,-0.16473740568280881,-2.1632168236559974,-0.21006900494976571,0.29344891538909507,0.12746001560016765,-0.66401894241793424,0.2205224005553989,-0.65573542500552628,-1.3190266148205469,-1.766357689404511,-0.37745416896211309,-1.352809080883665,-1.587020664350117],"z":[0.61837952010373387,1.4767379871203226,0.80737483965158763,0.34558334756978643,-0.024090815793317587,-0.37166174589991657,-0.68556219269442298,0.14058009595390036,-0.003824631313915086,0.049936281553640584,1.2790156318095753,-0.082262053576197203,-0.10998516092831188,-1.2872164286621353,-1.3639832360731672,-0.53275578120401534,-0.55744964039885914,-1.7588181968970034,-1.2293280721682254,-0.68082144879412743],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(166,216,84,1)","size":10},"marker":{"color":"rgba(166,216,84,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(166,216,84,1)"}},"type":"scatter3d","name":"Serie A","error_y":{"color":"rgba(166,216,84,1)"},"error_x":{"color":"rgba(166,216,84,1)"},"line":{"color":"rgba(166,216,84,1)"},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<script type="application/json" data-for="htmlwidget-f30d7598595affc4f25a">{"x":{"visdat":{"14a42e64293e":["function () ","plotlyVisDat"]},"cur_data":"14a42e64293e","attrs":{"14a42e64293e":{"x":{},"y":{},"z":{},"mode":"markers+text","textposition":"top center","textfont":{"size":10},"marker":{"size":5,"opacity":0.84999999999999998},"color":{},"alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"scatter3d"}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"title":"Skalowanie niemetryczne dla k = 3 | STRESS: 7.44%","scene":{"xaxis":{"title":"Wymiar 1"},"yaxis":{"title":"Wymiar 2"},"zaxis":{"title":"Wymiar 3"}},"hovermode":"closest","showlegend":true},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":[-4.9703012422466273,-3.4619105641935959,-1.0499982445255385,-2.3592284895605382,-1.969048637698829,-1.0675724541936307,-1.1382047528555781,-0.71713878945490961,-0.18699258820612324,0.8669364247970055,0.61474921529967241,0.56743862889692975,2.232232921191585,2.2259125754202231,2.7387364827639979,1.871827795064801,1.6673703946832223,2.5449124490615231],"y":[0.83266664178125416,1.2754634660827049,1.0778600469266639,2.125887366308858,1.0424788528551969,0.75142603656656159,0.5484967461264183,0.58420944899347127,-0.035620544039583958,1.2553431819055889,1.4371898809090715,0.29806870552702547,1.7430763228512069,0.38673428655865905,2.2874899773107362,0.66322553458326317,1.2004343924192673,0.28249705625268651],"z":[1.1061813228444048,-0.31062029022202814,0.8810405259977816,0.37371430652287763,-1.189838857010878,0.71500579328059688,-0.036291602922669981,-0.0057690974568150154,0.10188727185311508,0.19601733244817329,-0.44722600541352087,-0.31465128767952316,-0.018556089873444433,0.047156708068980056,0.086363843695430598,-0.056418962935113011,-0.56996333577450975,-1.3209947000388318],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(102,194,165,1)","size":10},"marker":{"color":"rgba(102,194,165,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(102,194,165,1)"}},"type":"scatter3d","name":"Bundesliga","error_y":{"color":"rgba(102,194,165,1)"},"error_x":{"color":"rgba(102,194,165,1)"},"line":{"color":"rgba(102,194,165,1)"},"frame":null},{"x":[-4.6971753271618981,-3.3572727534253457,-1.712690046450279,-1.5729522930730377,-0.98602078748906385,-0.42082354932604771,0.080629113125544813,0.88361015312553648,0.86272341122945706,1.0330635781763473,1.190431881997756,3.7589590941324458,2.5518155720736666,3.525958245176394,0.46545871376540621,4.866160461067734,1.977019104730396,3.3964123697098789,4.1685167916959429,2.6365503412221796],"y":[-0.31588239552842823,0.38346678303457388,-0.53793300213409478,-0.019202033043424438,-1.0400395598945753,0.41753188882510772,-2.1020630241586402,-0.67200300134382529,-2.3266140299425127,0.37453770715125856,-0.28579746783310528,0.90414704374743682,1.5242466873243399,-1.1359869893155137,0.024642792896429688,-2.0409631421290637,-1.6011747581587827,-1.416247749099613,0.48510705238015439,-0.91987627920239345],"z":[-0.6220641976953154,-0.53064524781761713,-2.3446558142360816,-1.1857999245247586,-0.47186392271392408,-1.0809944034565695,0.91722283218689438,0.13501644782932351,-0.19886097325234675,-0.78602860884885162,-0.051816461736890897,2.3781048763452421,1.7620054235180618,1.8431361616395483,-1.8703311740607769,2.1163659443594436,-1.97769746560127,0.76720639479405761,-0.10758352316696712,-0.19214369115541624],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(252,141,98,1)","size":10},"marker":{"color":"rgba(252,141,98,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(252,141,98,1)"}},"type":"scatter3d","name":"LaLiga","error_y":{"color":"rgba(252,141,98,1)"},"error_x":{"color":"rgba(252,141,98,1)"},"line":{"color":"rgba(252,141,98,1)"},"frame":null},{"x":[-4.4075153463988324,-1.5832140061180402,-2.8595362315734025,-1.3763232952692401,-1.2849621300909155,0.67304375655466653,0.15329000082990393,0.21474683799341934,0.38067971074416707,0.51695652774228584,-0.89048541872472675,1.2621540133148184,0.83571584698468226,1.2327726883322059,0.68517782668062743,0.30039541043365547,0.81105449571553978,0.75477713647420352,1.653518921055215,2.254964388977756],"y":[-2.1378891320802245,0.49488162008182446,-1.9133986518488473,-1.3283418346684783,-1.2480093022454326,-0.50553756088292434,-1.5301607023382324,0.39644193230287217,-2.9732779856219209,-0.61261149104802193,-1.1695529524626307,0.28650105714682994,0.87690894045572965,-2.1023167192775167,0.13924353291592917,-0.53736948176006472,-0.063878440758231889,0.27652889124633584,-0.08257343387427013,-1.0016474387594794],"z":[0.52539438425755625,0.051213993146535852,2.6826866276831214,1.3661152166143893,0.50221723942203955,0.10141394695482413,0.85505057348011437,0.5161684770862639,0.71866885812820247,1.5267080920303673,-1.2936767248690779,0.4066575939631964,0.28654744175084851,0.40220198759281883,-0.37043456889944459,-0.42002643476002033,-0.71806651695430679,-1.2810085998297354,-0.6672597300068055,-1.1456962960448991],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(141,160,203,1)","size":10},"marker":{"color":"rgba(141,160,203,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(141,160,203,1)"}},"type":"scatter3d","name":"Ligue 1","error_y":{"color":"rgba(141,160,203,1)"},"error_x":{"color":"rgba(141,160,203,1)"},"line":{"color":"rgba(141,160,203,1)"},"frame":null},{"x":[-5.0258486664531361,-2.5505994480038559,-0.53383699873693946,-2.935658059783218,-3.5915002995544998,-1.2695097252130145,-1.6679320626234713,-1.7480194476721058,0.13339765285063734,0.2694683183953529,-1.4752292447894984,-0.21485264944136018,-0.31258178211453241,2.5453951482188364,0.73164790690546089,-0.034200715279109228,1.6827727151312344,1.9089082459366327,3.1867630998608378,3.1816056899992526],"y":[0.96162599131749416,0.68897198240232704,0.94105964021108746,0.92108902354273048,1.9285202309478859,1.2035299961328221,1.3680894567431514,0.90998201105631538,1.8598223330261126,1.1411081166703121,-0.35898544504540264,1.3475341571221866,-0.0046791333770811565,3.1080128872859358,0.6071534765937463,0.67943691771601289,0.9295672016345049,1.475545253662949,1.3326171398799396,0.38647037346402457],"z":[0.097248613843134546,-0.15755201135700239,1.5058943960029494,0.24477916819379678,-0.30964813671740088,0.23977213488850846,-0.23178906357415743,-0.25997144730093968,1.3234084708645331,0.029653789991963397,-0.23339373402907929,-0.86444607039574028,1.689256546890904,0.60344795693502484,-0.52110249602714132,-0.59770445970454922,0.20355809383509657,-0.12528203291623871,0.16113241318346974,-0.60759554050184683],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(231,138,195,1)","size":10},"marker":{"color":"rgba(231,138,195,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(231,138,195,1)"}},"type":"scatter3d","name":"Premier League","error_y":{"color":"rgba(231,138,195,1)"},"error_x":{"color":"rgba(231,138,195,1)"},"line":{"color":"rgba(231,138,195,1)"},"frame":null},{"x":[-3.4715574013882922,-3.047076912956304,-2.0886072913149616,-3.9004138432351758,-3.3998385358074517,-1.857723698045052,-2.5404572175383953,0.8460939582739162,-0.82628404949873124,0.36715310597624529,1.8331443700826149,1.0156493974868686,-0.065738218837578744,0.48247713359469041,1.3291214822230577,1.1898264671393468,0.70772873947479364,1.2894416070654167,1.4481631092064047,2.0214017882604995],"y":[-1.5590257743801066,0.42886223219217839,-0.56905645000869076,-0.5904605786171262,0.05675110385977053,-1.0254849426686345,-1.2698074827937278,-0.16473740568280881,-2.1632168236559974,-0.21006900494976571,0.29344891538909507,0.12746001560016765,-0.66401894241793424,0.2205224005553989,-0.65573542500552628,-1.3190266148205469,-1.766357689404511,-0.37745416896211309,-1.352809080883665,-1.587020664350117],"z":[0.61837952010373387,1.4767379871203226,0.80737483965158763,0.34558334756978643,-0.024090815793317587,-0.37166174589991657,-0.68556219269442298,0.14058009595390036,-0.003824631313915086,0.049936281553640584,1.2790156318095753,-0.082262053576197203,-0.10998516092831188,-1.2872164286621353,-1.3639832360731672,-0.53275578120401534,-0.55744964039885914,-1.7588181968970034,-1.2293280721682254,-0.68082144879412743],"mode":"markers+text","textposition":["top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center","top center"],"textfont":{"color":"rgba(166,216,84,1)","size":10},"marker":{"color":"rgba(166,216,84,1)","size":5,"opacity":0.84999999999999998,"line":{"color":"rgba(166,216,84,1)"}},"type":"scatter3d","name":"Serie A","error_y":{"color":"rgba(166,216,84,1)"},"error_x":{"color":"rgba(166,216,84,1)"},"line":{"color":"rgba(166,216,84,1)"},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
 <p>Na wykresie możemy zaobserwować:</p>
 <ul>
 <li>skupienie punktów w centralnej częsci wykresu z występującymi

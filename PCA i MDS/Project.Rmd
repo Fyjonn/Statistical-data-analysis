@@ -1,5 +1,5 @@
 ---
-title: "Project"
+title: "Projekt 2 - wielowymiarowa analiza danych"
 author: "Wiktoria Kowalska, Emilia Lehmann"
 date: "2026-11-22"
 output:
@@ -27,6 +27,10 @@ library(MASS)
 library(gt)
 library(gtExtras)
 ```
+
+# 0. Cel projektu
+
+Celem projektu jest redukcja wymiarowości danych i analiza ich struktury, wykorzystując w tym celu metodę głównych składowych i skalowanie wielowymiarowe.
 
 # 1. Opis danych i przygotowanie ramki danych.
 
