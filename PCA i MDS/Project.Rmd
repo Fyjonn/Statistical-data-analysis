@@ -186,7 +186,7 @@ ggplot(data_scaled_long, aes(x = Zmienna, y = Wartosc_standaryzowana, fill = Zmi
 
 - **Bramki**
 
-Patrząc na średnią (52,18 bramki) oraz medianę (50,00 bramek), typowy zespół w analizowanych ligach kończy sezon z dorobkiem około pięćdziesięciu trafień. Liczba zdobytych goli dla poszczególnych klubów mocno się jednak waha – rozstęp wynosi aż 79 bramek (od 20 goli zdobytych przez zamykające tabelę Premier League Sheffield United do 99 trafień Bayernu Monachium). Jeśli chodzi o zespoły osiągające te skrajne wyniki, nie stanowi to zaskoczenia: wpływa na to ogromna przepaść finansowa, jakość kadry oraz ultraofensywny styl gry mistrzów Niemiec w przeciwieństwie do głębokiej defensywy i nieskuteczności spadkowicza z Anglii. Współczynnik zmienności wynosi ok. 31,5%, co świadczy o umiarkowanym, ale wyraźnym zróżnicowaniu skuteczności drużyn. Obserwujemy także skośność prawostronną (0,60) – oznacza to, że większość drużyn zdobywa w sezonie mniej bramek, niż wskazuje na to średnia. Na wykresie pudełkowym występuje jedna wyraźna wartość odstająca reprezentowana przez Bayern Monachium (99 bramek), podczas gdy połowa wszystkich badanych klubów mieści się w przedziale od 40,25 do 61,75 gola.
+Patrząc na średnią (52,18 bramki) oraz medianę (50,00 bramek), typowy zespół w analizowanych ligach kończy sezon z dorobkiem około pięćdziesięciu trafień. Liczba zdobytych goli dla poszczególnych klubów mocno się jednak waha – rozstęp wynosi aż 79 bramek (od 20 goli zdobytych przez zamykające tabelę Premier League Sheffield United do 99 trafień Bayernu Monachium). Jeśli chodzi o zespoły osiągające te skrajne wyniki, nie stanowi to zaskoczenia: wpływa na to ogromna przepaść finansowa, jakość kadry oraz ultraofensywny styl gry mistrzów Niemiec w przeciwieństwie do głębokiej defensywy i nieskuteczności spadkowicza z Anglii. Współczynnik zmienności wynosi ok. 31,5%, co świadczy o umiarkowanym, ale wyraźnym zróżnicowaniu skuteczności drużyn. Obserwujemy także skośność prawostronną (0,60) – oznacza to, że większość drużyn zdobywa w sezonie mniej bramek, niż wskazuje na to średnia. Na wykresie pudełkowym występuje jedna wyraźna wartość odstająca reprezentowana przez Bayern Monachium (99 bramek).
 
 
 - **Strzały na mecz**
@@ -302,7 +302,7 @@ Zmienne dyscyplinarne jako odrębny wymiar:
 
 # 3. PCA.
 
-Sprawdzenie czy PCA ma sens:
+## Sprawdzenie czy PCA ma sens:
 
 ```{r 5}
 R<- cor(data_clean)
@@ -310,16 +310,18 @@ R<- cor(data_clean)
 cortest.bartlett(R, n = nrow(data_clean)) 
 ```
 
-P-value wychodzi mniejsze niż 5%, więc odrzucamy H0 o tym, że macierz korelacji jest macierzą jednostkową — zmienne są ze sobą istotnie skorelowane.
+
+P-value wychodzi mniejsze niż 5%, więc odrzucamy hipotezę zerowa o tym, że macierz korelacji jest macierzą jednostkową. Oznacza to, że pomiędzy analizowanymi statystykami piłkarskimi występują istotne statystycznie zależności liniowe, a dane nie są zbiorem nieskorelowanych ze sobą zmiennych. Tym samym redukcja wymiarów jest w pełni uzasadniona.
 
 ```{r 6}
 KMO(R)    
 
 ```
 
-Wynik ogólny MSA jest większy niż 0.5 (*Overall MSA*= 0.76), więc zmienne mają wystarczająco dużo wspólnej wariancji, aby PCA miało sens.
-Czerwone kartki mają najniższe indywidualne MSA, ponieważ najsłabiej korelują z resztą zbioru).
+Wynik ogólny MSA jest większy niż 0.5 (*Overall MSA*= 0.76). Świadczy to o dużym udziale wariancji wspólnej wśród analizowanych cech.
+Najwyższą przydatność do modelu wykazują cechy techniczno-ofensywne: Posiadanie_pilki (0,85), Celne_podania (0,81) oraz Bramki (0,80). Najniższą wartość odnotowano dla Czerwonych_kartek (0,52), co jest spójne z wcześniejszą analizą korelacji, najsłabiej współdzielą wariancję z pozostałymi zmiennymi, choć wciąż mieszczą się w dopuszczalnym przedziale powyżej 0,50.
 
+## Wybór ilości składowych.
 
 Standaryzowane korelacje:
 
@@ -340,6 +342,7 @@ W celu ustalenia optymalnej liczby głównych składowych zastosowano kryterium 
 
 Warunek lambda > 1 spełniają jedynie dwie pierwsze składowe (PC1 oraz PC2), co stanowi formalne uzasadnienie dla redukcji ośmiowymiarowej przestrzeni cech do dwóch wymiarów. 
 
+
 ```{r 4.2}
 screeplot(pca, type = "lines")
 fviz_eig(pca, addlabels = TRUE) 
@@ -350,12 +353,14 @@ Pierwsze dwie składowe wyjaśniają łącznie 74,28% całkowitej zmienności ca
 
 Wykres osypiska potwierdza wcześniejsze wnioski płynące z kryterium Kaisera. Największy spadek wyjaśnianej wariancji następuje pomiędzy pierwszą (56,7%) a drugą składową (17,6%), a wyraźne załamanie krzywej („łokieć”) widoczne jest po drugiej (ewentualnie trzeciej) składowej. Kolejne wymiary (PC4–PC8) wnoszą już niewielki udział informacji (poniżej 8% każdy), dlatego do dalszej analizy przyjmujemy dwie główne składowe (PC1 i PC2), wyjaśniające łącznie 74,3% wariancji.
 
+*Wartość własna trzeciej składowej (lambda_3 = 0,83) jest jednak bliska 1 i wyjaśnia ponad 10% całkowitej zmienności, dlatego w ramach analizy uzupełniającej warto również zbadać strukturę danych po redukcji do trzech wymiarów.*
+
+## Wkład zmiennych.
+
 ```{r 4.3}
 pca$rotation[, 1:2]
 cor(data_clean, pca$x[, 1:2])
 
-fviz_contrib(pca, choice = "var", axes = 1, title = "Wkład zmiennych w PC1")
-fviz_contrib(pca, choice = "var", axes = 2, title = "Wkład zmiennych w PC2")
 ```
 
 Na podstawie macierzy ładunków czynnikowych oraz macierzy korelacji zmiennych pierwotnych ze składowymi głównymi można nadać interpretację dwóm wyodrębnionym wymiarom:
@@ -372,6 +377,37 @@ Wniosek merytoryczny: Ze względu na ujemny znak ładunków zmiennych ofensywnyc
 
 Wniosek merytoryczny: Ujemne wartości PC2  reprezentują drużyny grające agresywnie i otrzymujące najwięcej kartek, natomiast dodatnie wartości PC2 opisują zespoły grające najbardziej czysto. Jednocześnie niemal zerowe ładunki kartek w PC1 oraz zmiennych bramkowo-podaniowych w PC2 potwierdzają, że ostrość gry jest wymiarem niezależnym od jakości ofensywnej drużyny.   
 
+
+
+```{r 4.31, fig.show="hold", out.width="50%", fig.width=6, fig.height=5}
+fviz_contrib(pca, choice = "var", axes = 1, 
+             fill = "#7E57C2", color = "#4527A0",
+             title = "Wkład zmiennych w PC1") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 9))
+
+fviz_contrib(pca, choice = "var", axes = 2, 
+             fill = "#7E57C2", color = "#4527A0",
+             title = "Wkład zmiennych w PC2") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 9))
+```
+
+**Wkład zmiennych w PC1 (lewy wykres):** Pierwsza składowa ma charakter wybitnie zrównoważony i syntetyczny — aż pięć zmiennych przekracza próg 12,5%, wnosząc niemal identyczny udział (po ok. 17,4%–17,8% każda). Są to: Strzaly_na_mecz, Ocena, Posiadanie_pilki, Celne_podania oraz Bramki, które łącznie odpowiadają za blisko 88% całej struktury PC1. Umiarkowany wkład wnosi jeszcze gra w powietrzu (Wygrane_pojedynki_powietrzne – ok. 9%), natomiast statystyki kartek mają tu udział marginalny (poniżej 3%). Potwierdza to, że PC1 mierzy wyłącznie jakość gry i dominację ofensywno-techniczną zespołu.
+
+
+**Wkład zmiennych w PC2 (prawy wykres):** Druga składowa jest z kolei niemal całkowicie zdominowana przez zaledwie dwie zmienne dyscyplinarne, które jako jedyne przekraczają czerwoną linię odcięcia: Czerwone_kartki (ok. 41%) oraz Zolte_kartki (ok. 39%). Razem budują one ponad 80% zmienności PC2, podczas gdy pojedynki powietrzne wnoszą niespełna 11%, a zmienne ofensywne i podaniowe są niemal nieobecne (poniżej 4% każda). Dzięki tak wyraźnej separacji PC2 stanowi czystą, niezależną od poziomu sportowego miarę ostrości gry i liczby przewinień.
+
+
+```{r 4.32}
+fviz_contrib(pca, choice = "var", axes = 1:2, 
+             fill = "#7E57C2", color = "#4527A0", title = "Łączny wkład zmiennych w PC1 i PC2")
+
+```
+
+
+**Łączny procentowy wkład poszczególnych zmiennych pierwotnych w budowę dwóch pierwszych składowych głównych (PC1 i PC2):** Pięć zmiennych przekracza próg 12,5%, wnosząc niemal identyczny, najwyższy wkład (ok. 13,5%–14,2%) w łączną strukturę PC1 i PC2 — są to kolejno: Celne_podania, Ocena, Strzaly_na_mecz, Posiadanie_pilki oraz Bramki. Oznacza to, że dwuwymiarowy model najlepiej odwzorowuje parametry techniczno-ofensywne i ogólną jakość gry drużyn. Poniżej linii odcięcia znajdują się zmienne dyscyplinarne (Zolte_kartki ok. 11,5%, Czerwone_kartki ok. 10%) oraz Wygrane_pojedynki_powietrzne (ok. 9,5%). Wynika to z faktu, że kartki budują niemal wyłącznie znacznie słabszą drugą składową (PC2), natomiast pojedynki główkowe ujawniają swoją pełną specyfikę dopiero w trzecim wymiarze (PC3).
+
+## Ładunki czynnikowe.
+
 ```{r 4.4}
 fviz_pca_var(pca, repel = TRUE) 
 
@@ -379,13 +415,15 @@ fviz_pca_var(pca, repel = TRUE)
 
 Wykres koła korelacji (Variables - PCA) przedstawia powiązania pomiędzy zmiennymi pierwotnymi a dwiema pierwszymi głównymi składowymi, które łącznie wyjaśniają 74,3% wariancji zbioru danych (Dim1: 56,7%, Dim2: 17,6%).
 
-Wnioski:
+**Wnioski:**
 
 Silna współzależność zmiennych ofensywno-technicznych (lewa strona wykresu): Wektory reprezentujące Ocenę, Strzały na mecz, Bramki, Posiadanie piłki oraz Celne podania są długie (sięgają niemal krawędzi okręgu jednostkowego) i skupione bardzo blisko siebie wzdłuż ujemnej półosi Dim1. Potwierdza to zarówno ich doskonałą reprezentację w przestrzeni 2D, jak i silną wzajemną korelację dodatnią.
 
 Przeciwstawny charakter gry w powietrzu (prawa górna ćwiartka): Wektor Wygrane pojedynki powietrzne skierowany jest w przeciwną stronę niż zmienne techniczne (kąt rozwarty bliski 180° względem celnych podań i posiadania piłki). Oznacza to ujemną zależność między tymi cechami — zespoły budujące grę poprzez wysokie posiadanie i krótkie podania rzadziej uczestniczą w pojedynkach główkowych.
 
 Niezależność wymiaru dyscyplinarnego (dolna część wykresu): Wektory Żółte kartki oraz Czerwone kartki są skierowane w dół wzdłuż ujemnej półosi Dim2 i tworzą kąt bliski prostemu (ok. 90°) względem grupy zmiennych ofensywnych. Wskazuje to na brak korelacji między agresywnością gry (liczbą otrzymywanych kartek) a jakością ofensywną drużyny
+
+## Zasób zmienności wspólnej reprezentowanej przez składowe. Biplot i wykres rozrzutu obserwacji.
 
 ```{r 4.5}
 fviz_pca_biplot(pca,
@@ -425,6 +463,79 @@ Wykres rozrzutu obserwacji (Individuals - PCA) z naniesionymi elipsami koncentra
 Podobny rozkład jakości ofensywnej w każdej lidze (oś Dim1): Elipsy wszystkich pięciu lig mocno na siebie nachodzą wzdłuż osi poziomej, a ich środki ciężkości (centroidy) skupione są blisko zera. Świadczy to o tym, że rozpiętość poziomu sportowego — od dominujących drużyn ofensywnych po zespoły grające defensywnie — jest zbliżona we wszystkich czołowych ligach Europy.
 
 Wyraźne różnice w dyscyplinie i ostrości gry między ligami (oś Dim2): Największe zróżnicowanie widać w wymiarze pionowym. Elipsy oraz centroidy Premier League (niebieska) i Bundesligi (czerwona) są wyraźnie przesunięte w górę (dodatnie wartości Dim2), co wskazuje na mniejszą liczbę kartek i bardziej płynną grę w tych rozgrywkach. Z kolei Serie A (różowa), Ligue 1 (zielona) oraz LaLiga (oliwkowa) lokują się w dolnej części wykresu (ujemne wartości Dim2), co potwierdza większą częstotliwość kar indywidualnych (żółtych i czerwonych kartek) w tych ligach.
+
+## Redukcja do trzech wymiarów.
+
+```{r 4.7}
+
+pca$rotation[, 3, drop = FALSE]
+cor(data_clean, pca$x[, 3, drop = FALSE])
+```
+
+Dodanie trzeciej głównej składowej (PC3), której wartość własna wynosi lambda = 0,83, zwiększa łączny odsetek wyjaśnionej wariancji z 74,28% do 84,70% (+10,42 p.p.). 
+Trzecia składowa jest najsilniej zdominowana przez dwie zmienne: Wygrane_pojedynki_powietrzne (ładunek -0,62, korelacja r = -0,57) oraz Czerwone_kartki (ładunek -0,51, korelacja r = -0,47). Umiarkowany ujemny wpływ mają również Ocena (r = -0,29), Strzaly_na_mecz (r = -0,27) i Bramki (r = -0,24), natomiast na przeciwległym (dodatnim) biegunie znajduje się jedynie zmienna Celne_podania (ładunek +0,30, korelacja r = +0,27).Oznacza to, że: ujemne wartości PC3 osiągają drużyny grające bardzo fizycznie w powietrzu oraz łapiące dużą liczbę czerwonych kartek, natomiast dodatnie wartości PC3 opisują zespoły unikające pojedynków główkowych i wykluczeń, stawiające na bezpieczne podania po ziemi.
+
+**Kluczowe różnice**:
+
+W PC2 czerwone kartki i żółte kartki mają bardzo zbliżone, wysokie korelacje ujemne, przez co traktowane są jako jeden wspólny wymiar agresywności. Po dodaniu PC3 następuje ich całkowita separacja: Zolte_kartki mają z PC3 korelację bliską dokładnie zero (r = 0,002, ładunek 0,002), podczas gdy Czerwone_kartki zachowują umiarkowaną korelację (r = -0,47). Trzeci wymiar pozwala więc odróżnić drużyny łapiące wyłącznie rutynowe żółte kartki od zespołów popełniających brutalne lub taktyczne faule skutkujące czerwonymi kartkami.  
+
+PC3 (korelacja -0,57) przechwytuje pozostałą zmienność gry w powietrzu, czyniąc z gry główkowej główny czynnik różnicujący zespoły w trzecim wymiarze.  
+
+```{r 4.8, fig.show="hold", out.width="50%", fig.width=6, fig.height=5}
+fviz_contrib(pca, choice = "var", axes = 3, 
+             fill = "#7E57C2", color = "#4527A0",
+             title = "Wkład zmiennych w PC3") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 9))
+
+fviz_contrib(pca, choice = "var", axes = 1:3, 
+             fill = "#7E57C2", color = "#4527A0",
+             title = "Łączny wkład zmiennych w PC1, PC2, PC3") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 9))
+```
+
+**Wkład zmiennych w PC3 (lewy wykres):** 
+Trzecia składowa jest zdominowana niemal wyłącznie przez dwie cechy przekraczające próg 12,5% (czerwona linia): Wygrane_pojedynki_powietrzne (ok. 38,8%) oraz Czerwone_kartki (ok. 26,3%). Łącznie odpowiadają one za ponad 65% zmienności PC3, podczas gdy Posiadanie_pilki i Zolte_kartki nie mają na nią żadnego wpływu (udział bliski 0%). Oznacza to, że PC3 oddziela fizyczną grę w powietrzu i bezpośrednie wykluczenia od spokojnej gry po ziemi.
+
+**Łączny wkład w PC1, PC2 i PC3 (prawy wykres):**
+Po uwzględnieniu wszystkich trzech wymiarów wkład wszystkich ośmiu zmiennych wyraźnie się wyrównuje (oscyluje w przedziale od ok. 10% do 14%). Największą zmianą względem przestrzeni 2D jest awans Wygranych_pojedynków_powietrznych, które z ostatniego miejsca przesuwają się na czwartą pozycję i przekraczają próg 12,5%, a także wzrost znaczenia Czerwonych_kartek (zbliżających się do linii odcięcia). Potwierdza to, że dopiero model trójwymiarowy w pełni i sprawiedliwie odwzorowuje wszystkie aspekty gry analizowanych drużyn. 
+
+
+```{r 4.9}
+
+fviz_pca_var(pca, axes = c(1, 3), repel = TRUE,
+                        title = "Koło korelacji: Dim1 vs Dim3")
+
+
+```
+
+Wektor Zolte_kartki leży całkowicie płasko na osi poziomej (Dim3 = 0), co potwierdza, że trzeci wymiar w ogóle od nich nie zależy. Z kolei Czerwone_kartki kierują się pionowo w dół wzdłuż ujemnej półosi Dim3, oddzielając wykluczenia od zwykłych napomnień. 
+W górę (dodatnie Dim3) kierują się Celne_podania, natomiast w dół (ujemne Dim3) silnie ciągną Wygrane_pojedynki_powietrzne oraz Czerwone_kartki.
+
+```{r.10}
+fviz_pca_biplot(pca, axes = c(1, 3),
+                          repel = TRUE,
+                          col.var = "firebrick",
+                          col.ind = "steelblue",
+                          labelsize = 3,
+                          select.ind = list(contrib = 20),
+                          title = "Biplot: Dim1 vs Dim3")
+
+
+```
+
+Lewa góra (techniczna precyzja bez wykluczeń): Zespoły takie jak Barcelona, Real Madryt, Borussia Dortmund czy Liverpool osiągają dodatnie wartości Dim3, łącząc dominację ofensywną z wysoką celnością podań i brakiem czerwonych kartek.
+
+Lewy dół (ofensywa z większą liczbą wykluczeń): Lyon, Atalanta czy Bayern Monachium przesuwają się w dół osi Dim3 – w przypadku Lyonu decyduje o tym rekordowa liczba czerwonych kartek (10), a u Bayernu bardzo wysoka liczba strzałów i bramek (których wektory również lekko odchylają się w dół).
+
+Prawy dół (fizyczna walka w powietrzu i czerwone kartki): Najsilniej w dół i w prawo wysunięte są hiszpańskie Osasuna, Getafe oraz Deportivo Alaves, które łączą niskie posiadanie piłki z agresywną walką w powietrzu i dużą liczbą wykluczeń.
+
+Prawa góra (słaba ofensywa, ale bez walki główkowej i kartek): Schalke 04 oraz Sheffield United lokują się wysoko na osi Dim3, ponieważ mimo słabych wyników nie bazowały na agresywnej grze ani wykluczeniach.   
+
+
+## Porównanie redukcji do 2 oraz 3 wymiarów.
+
+Do dalszej analizy i głównej klasyfikacji drużyn optymalnym wyborem pozostaje redukcja do dwóch głównych składowych (PC1 i PC2). Model dwuwymiarowy jest jedynym w pełni zgodnym z rygorystycznym kryterium Kaisera (lambda > 1), wyjaśnia blisko 75% całkowitej zmienności ośmiu statystyk meczowych i pozwala na przejrzystą, jednoznaczną interpretację na pojedynczym wykresie biplotu — wyraźnie oddzielając jakość ofensywno-techniczną (PC1) od dyscypliny boiskowej (PC2).Jednocześnie rozszerzenie modelu o trzeci wymiar (PC3) stanowi wartościowe uzupełnienie analityczne. Choć trzecia składowa nie przekracza progu jedności (lambda_3 = 0,83), podnosi poziom wyjaśnionej wariancji do 84,70% i ujawnia istotne niuanse taktyczne niewidoczne w rzucie 2D — przede wszystkim oddziela brutalne faule skutkujące czerwonymi kartkami oraz fizyczną grę w powietrzu od rutynowych żółtych kartek. Z tego względu model 2D przyjmujemy jako model podstawowy, natomiast model 3D traktujemy jako pogłębioną analizę pomocniczą.
+
 
 # MDS
 
